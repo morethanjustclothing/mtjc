@@ -1,4 +1,5 @@
-import { CONFIG, isRequestOnly, keyOf, fmtDur, fmtRange, fmtDate, fmtCode } from "./config.mjs";
+import { CONFIG, isRequestOnly, keyOf, fmtDur, fmtRange, fmtDate, fmtCode, ALL_SLOTS, blocksFor } from "./config.mjs";
+import { initDrop } from "./drop.mjs";
 import { makeCalendar, today } from "./calendar.mjs";
 
 const $ = id => document.getElementById(id);
@@ -31,7 +32,7 @@ function toast(msg) {
 
 /* ---------- sign in ---------- */
 function showLogin(msg) {
-  $("loginView").hidden = false; $("dash").hidden = true; $("revDash").hidden = true; $("signOut").hidden = true;
+  $("loginView").hidden = false; $("dropMount").hidden = true; $("dash").hidden = true; $("revDash").hidden = true; $("signOut").hidden = true;
   $("loginErr").textContent = msg || ""; $("f-pass").focus();
 }
 function signOut(msg) { local.clear(); state.key = null; showLogin(msg); }
@@ -77,7 +78,7 @@ async function load() {
     const d = await api("requests");
     state.requests = d.requests; state.blocked = d.blocked; state.taken = d.taken;
     $("updated").textContent = `Updated ${new Date().toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}. Refreshes on its own every 30 seconds.`;
-    render();
+    render(); fillTimes();
   } catch (e) { if (e.status) $("updated").textContent = e.message; }
 }
 
@@ -125,7 +126,7 @@ function card(r) {
   const who = document.createElement("div");
   const nm = document.createElement("strong"); nm.textContent = r.name;
   const meta = document.createElement("span"); meta.className = "muted";
-  meta.textContent = ` · ${fmtDur(r.duration)} · ${r.size} ${r.size === "1" ? "person" : "people"} · prefers ${r.contact.toLowerCase()}${isRequestOnly(r.date) ? " · weekend request" : ""}`;
+  meta.textContent = ` · ${fmtDur(r.duration)} · ${r.size} ${r.size === "1" ? "person" : "people"} · prefers ${r.contact.toLowerCase()}${isRequestOnly(r.date) ? " · weekend request" : ""}${r.source === "manual" ? " · added by you" : ""}`;
   const contact = document.createElement("div"); contact.className = "muted contact-line"; contact.textContent = `${r.phone} · ${r.email}`;
   const sent = document.createElement("div"); sent.className = "muted";
   sent.textContent = `Code ${fmtCode(r.code)} · sent ${new Date(r.createdAt).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}`;
@@ -194,7 +195,7 @@ async function remove(r) {
 let timer;
 function start() {
   $("loginView").hidden = true; $("dash").hidden = false; $("revDash").hidden = false; $("signOut").hidden = false;
-  load(); loadReviews(); clearInterval(timer);
+  load(); loadReviews(); loadDrop(); clearInterval(timer);
   timer = setInterval(() => { if (!document.hidden && state.key) { load(); loadReviews(); } }, 30000);
 }
 if (state.key) {
@@ -293,4 +294,57 @@ $("inviteForm").addEventListener("submit", async e => {
     out.append(p, linkBox(d.code));
     loadReviews();
   } catch (err) { toast(err.message); }
+});
+
+/* ---------- Carhartt Drop (owner view, with the switch that shows it to visitors) ---------- */
+let dropReady = false;
+async function loadDrop() {
+  if (dropReady) return;
+  try {
+    const d = await fetch("/api/drop", { cache: "no-store" }).then(r => r.json());
+    dropReady = true;
+    $("dropMount").hidden = false;
+    initDrop($("dropMount"), {
+      owner: true, sold: d.sold, isPublic: d.public,
+      saveSold: sold => api("drop", { sold }),
+      savePublic: on => api("drop", { public: on })
+    });
+  } catch { toast("Couldn't load the Carhartt Drop. Refresh to try again."); }
+}
+
+/* ---------- add an appointment by hand (phone, text or in person) ---------- */
+const dateIn = $("m-date"), timeSel = $("m-time"), durSel = $("m-dur"), manMsg = $("manMsg");
+[30, 60, 90, 120, 150, 180].forEach(d => { const o = document.createElement("option"); o.value = d; o.textContent = fmtDur(d); durSel.append(o); });
+durSel.value = "60";
+const ownerFits = (k, t, dur) => { const taken = state.taken[k] || []; return blocksFor(t, dur).every(b => ALL_SLOTS.includes(b) && !taken.includes(b)); };
+function fillTimes() {
+  const k = dateIn.value, dur = Number(durSel.value), prev = timeSel.value;
+  timeSel.replaceChildren();
+  const add = (v, t, dis) => { const o = document.createElement("option"); o.value = v; o.textContent = t; o.disabled = !!dis; timeSel.append(o); };
+  if (!k) { add("", "Pick a day first", true); return; }
+  const ok = ALL_SLOTS.filter(t => ownerFits(k, t, dur));
+  if (!ok.length) { add("", "No open time that long on this day", true); return; }
+  ok.forEach(t => add(t, fmtRange(t, dur)));
+  if (ok.includes(prev)) timeSel.value = prev;
+}
+dateIn.min = keyOf(today());
+dateIn.value = keyOf(today());
+dateIn.onchange = () => { manMsg.textContent = state.blocked[dateIn.value] ? "This day is closed to visitors. You can still add your own appointment." : ""; fillTimes(); };
+durSel.onchange = fillTimes;
+fillTimes();
+$("manForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const k = dateIn.value, t = timeSel.value, dur = Number(durSel.value), name = $("m-name").value.trim();
+  if (!k) return manMsg.textContent = "Pick a day.";
+  if (k < keyOf(today())) return manMsg.textContent = "That day has already passed.";
+  if (!t) return manMsg.textContent = "Pick a time.";
+  if (!name) { $("m-name").focus(); return manMsg.textContent = "Add a name so you know who's coming."; }
+  $("manBtn").disabled = true; manMsg.textContent = "Saving…";
+  try {
+    await api("add", { date: k, time: t, duration: dur, name, phone: $("m-phone").value.trim(), email: $("m-email").value.trim(), notes: $("m-notes").value.trim() });
+    manMsg.textContent = `Added: ${fmtDate(k)}, ${fmtRange(t, dur)} for ${name}. Those times are now blocked for visitors.`;
+    ["m-name", "m-phone", "m-email", "m-notes"].forEach(id => $(id).value = "");
+    await load();
+  } catch (err) { manMsg.textContent = err.message || "Couldn't save. Try again."; }
+  finally { $("manBtn").disabled = false; }
 });
