@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>Owner | More Than Just Clothing</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231d2328'/%3E%3Ctext x='16' y='23' font-family='Impact,Arial' font-size='18' text-anchor='middle' fill='%23c9781a'%3EMT%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231d2328'/%3E%3Ctext x='16' y='23' font-family='Impact,Arial' font-size='18' text-anchor='middle' fill='white'%3EMT%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=Public+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
@@ -30,6 +30,7 @@
 </header>
 
 <main>
+  <div id="dropMount" hidden></div>
   <section id="loginView" hidden style="border:0"><div class="wrap">
     <div class="card login">
       <h2 style="font-size:2rem">Owner sign in</h2>
@@ -60,6 +61,26 @@
         <div class="grid" id="dows"></div>
         <div class="grid" id="days" style="margin-top:4px"></div>
         <p class="muted" style="margin-top:12px">Tap a day to close it (nobody can request it) or reopen it. Days show how many approved visits they have.</p>
+        <div class="manual" id="manualBox">
+          <span class="eyebrow">Only you can see this</span>
+          <h3>Add an appointment yourself</h3>
+          <p class="muted">For visits booked by phone, text or in person. The time you enter is blocked off, so visitors can't request it.</p>
+          <form id="manForm" novalidate>
+            <div class="row2">
+              <div class="field"><label for="m-date">Day <span class="reqmark">*</span></label><input id="m-date" type="date"></div>
+              <div class="field"><label for="m-dur">Length</label><select id="m-dur"></select></div>
+            </div>
+            <div class="field"><label for="m-time">Time <span class="reqmark">*</span></label><select id="m-time"></select></div>
+            <div class="field"><label for="m-name">Name <span class="reqmark">*</span></label><input id="m-name" autocomplete="off"></div>
+            <div class="row2">
+              <div class="field"><label for="m-phone">Phone (optional)</label><input id="m-phone" type="tel" autocomplete="off"></div>
+              <div class="field"><label for="m-email">Email (optional)</label><input id="m-email" type="email" autocomplete="off"></div>
+            </div>
+            <div class="field"><label for="m-notes">Notes (optional)</label><textarea id="m-notes" rows="2"></textarea></div>
+            <button class="cta" type="submit" id="manBtn">Add to calendar</button>
+            <p class="muted" id="manMsg" role="status" style="margin-top:8px"></p>
+          </form>
+        </div>
       </div>
       <div>
         <div class="counts" id="counts"></div>
