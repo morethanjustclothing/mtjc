@@ -17,6 +17,9 @@
 //          POST /api/owner/review   {code, status}  published | hidden | pending
 //          POST /api/owner/review-delete {code}
 //          POST /api/owner/invite   {label}  -> new one-time review link for a walk-in shopper
+// Drop:    GET  /api/drop                    -> {public, sold}; visitors see the drop only when public is true
+//          POST /api/owner/drop     {public?, sold?}  (owner)
+//          POST /api/owner/add      {date,time,duration,name,phone,email,notes} -> add an approved appointment by hand
 
 import { getStore } from "@netlify/blobs";
 import { createHash, timingSafeEqual, randomInt } from "node:crypto";
@@ -75,6 +78,11 @@ async function reviewLink(s, code) {
   return { error: "This review link isn't valid. Ask for a new one." };
 }
 const publicReview = r => ({ name: r.name, rating: r.rating, text: r.text, createdAt: r.createdAt });
+
+async function getDrop(s) {
+  const d = (await s.get("settings/drop", { type: "json" })) || {};
+  return { public: !!d.public, sold: Array.isArray(d.sold) ? d.sold : [] };
+}
 
 async function getBlocked(s) {
   return (await s.get("settings/blocked", { type: "json" })) || {};
@@ -163,6 +171,10 @@ export default async (req, context) => {
       return json({ ok: true, code });
     }
 
+    if (path === "drop" && method === "GET") {
+      return json(await getDrop(s));
+    }
+
     if (path === "reviews" && method === "GET") {
       const list = (await listJSON(s, "reviews/")).filter(r => r.status === "published")
         .sort((a, b) => b.createdAt - a.createdAt).map(publicReview);
@@ -249,6 +261,40 @@ export default async (req, context) => {
         for (const k in blocked) if (k < cutoff) delete blocked[k];
         await s.setJSON("settings/blocked", blocked);
         return json({ ok: true, blocked });
+      }
+
+      if (action === "drop" && method === "POST") {
+        const b = await readBody(req);
+        if (!b) return fail(400, "Bad request.");
+        const d = await getDrop(s);
+        if (typeof b.public === "boolean") d.public = b.public;
+        if (Array.isArray(b.sold)) d.sold = [...new Set(b.sold.map(Number).filter(n => Number.isInteger(n) && n > 0 && n < 1000))].sort((x, y) => x - y);
+        await s.setJSON("settings/drop", d);
+        return json({ ok: true, ...d });
+      }
+
+      if (action === "add" && method === "POST") {
+        const b = await readBody(req);
+        if (!b) return fail(400, "Bad request.");
+        const item = {
+          date: clip(b.date, 10), time: clip(b.time, 5), duration: Number(b.duration),
+          name: clip(b.name, 80), phone: clip(b.phone, 30), email: clip(b.email, 120),
+          contact: "Text", size: "1", notes: clip(b.notes, 1000)
+        };
+        if (!validDateKey(item.date)) return fail(400, "Pick a day.");
+        if (!ALL_SLOTS.includes(item.time)) return fail(400, "Pick a start time.");
+        if (!DURATIONS.includes(item.duration)) return fail(400, "Pick how long the visit is.");
+        if (!item.name) return fail(400, "Add a name so you know who's coming.");
+        const requests = await allRequests(s);
+        const taken = takenFrom(requests)[item.date] || [];
+        if (blocksFor(item.time, item.duration).some(x => taken.includes(x) || !ALL_SLOTS.includes(x)))
+          return fail(409, "That time overlaps another approved visit or runs past closing.");
+        let code = newCode();
+        while (await s.get(`requests/${code}`)) code = newCode();
+        const now = Date.now();
+        const record = { ...item, code, status: "approved", source: "manual", ownerNote: "", createdAt: now, updatedAt: now };
+        await s.setJSON(`requests/${code}`, record);
+        return json({ ok: true, request: record });
       }
 
       if (action === "reviews" && method === "GET") {
