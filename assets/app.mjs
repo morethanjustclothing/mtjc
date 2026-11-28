@@ -303,3 +303,15 @@ cal.render();
 loadAvailability();
 showStatuses();
 setInterval(() => { if (!document.hidden) loadAvailability(); }, 60000);
+
+/* ---------- Carhartt Drop: shows only once the owner switches it on ---------- */
+(async function loadDrop() {
+  try {
+    const r = await fetch("/api/drop", { cache: "no-store" });
+    if (!r.ok) return;
+    const d = await r.json();
+    if (!d.public) return;
+    const { initDrop } = await import("./drop.mjs");
+    initDrop($("dropMount"), { owner: false, sold: d.sold });
+  } catch {}
+})();
