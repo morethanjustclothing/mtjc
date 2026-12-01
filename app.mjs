@@ -1,8 +1,9 @@
 import {
-  CONFIG, ALL_SLOTS, DURATIONS, fits, isRequestOnly,
+  CONFIG, ALL_SLOTS, DURATIONS, fits, isRequestOnly, upcomingAway, keyOf,
   fmtTime, fmtDur, fmtRange, fmtDate, fmtCode
 } from "./config.mjs";
 import { makeCalendar } from "./calendar.mjs";
+import { track } from "./track.mjs";
 
 const $ = id => document.getElementById(id);
 const store = {
@@ -19,6 +20,15 @@ $("hoursText").textContent = `Hours: Mon–Fri, ${fmtTime(CONFIG.openFrom)} – 
 const durLabel = d => { const h = Math.floor(d / 60), m = d % 60; return [h ? `${h} hour${h > 1 ? "s" : ""}` : "", m ? `${m} minutes` : ""].filter(Boolean).join(" "); };
 $("f-dur").replaceChildren(...DURATIONS.map(d => { const o = document.createElement("option"); o.value = d; o.textContent = durLabel(d); return o; }));
 try { if (localStorage.getItem("mtjc-owner")) $("ownerBar").hidden = false; } catch {}
+
+/* ---------- away notice ---------- */
+(function awayNotice() {
+  const away = upcomingAway(keyOf(new Date()));
+  if (!away.length) return;
+  const n = document.createElement("p"); n.className = "notice"; n.style.marginBottom = "20px";
+  n.textContent = away.map(r => r.message).join(" ");
+  document.querySelector("#book .book").before(n);
+})();
 
 /* ---------- calendar ---------- */
 const cal = makeCalendar({
@@ -90,7 +100,7 @@ $("reqForm").addEventListener("submit", async e => {
   $("sendBtn").disabled = false; $("sendBtn").textContent = "Send request";
 
   if (res && res.ok) {
-    if (data.code) { notifyOwner(item, data.code); rememberCode(data.code); }
+    if (data.code) { notifyOwner(item, data.code); rememberCode(data.code); track({ e: "book" }); }
     showSent(item, data.code);
     loadAvailability();
   } else if (res && res.status === 409) {
@@ -260,8 +270,49 @@ const PHOTOS = [
   });
 })();
 
+/* ---------- reviews (only ones the owner published) ---------- */
+function starLine(n) {
+  const s = document.createElement("span"); s.className = "starline"; s.setAttribute("aria-label", `${n} out of 5 stars`);
+  s.innerHTML = "★".repeat(n) + `<span class="dim">${"★".repeat(5 - n)}</span>`;
+  return s;
+}
+async function loadReviews() {
+  try {
+    const r = await fetch("/api/reviews", { cache: "no-store" });
+    if (!r.ok) return;
+    const d = await r.json();
+    if (!d.count) return;
+    $("reviewsAvg").textContent = `${d.average.toFixed(1)} ★ · ${d.count} review${d.count > 1 ? "s" : ""}`;
+    $("reviewsList").replaceChildren(...d.reviews.map(v => {
+      const c = document.createElement("article"); c.className = "rev";
+      const t = document.createElement("p"); t.textContent = v.text;
+      const who = document.createElement("div");
+      const n = document.createElement("div"); n.className = "who"; n.textContent = v.name;
+      const when = document.createElement("div"); when.className = "muted";
+      when.textContent = new Date(v.createdAt).toLocaleDateString("en-US", { month: "long", year: "numeric" });
+      who.append(n, when);
+      c.append(starLine(v.rating), t, who);
+      return c;
+    }));
+    $("reviews").hidden = false; $("navReviews").hidden = false;
+  } catch {}
+}
+
 /* ---------- start ---------- */
+loadReviews();
 cal.render();
 loadAvailability();
 showStatuses();
 setInterval(() => { if (!document.hidden) loadAvailability(); }, 60000);
+
+/* ---------- Carhartt Drop: shows only once the owner switches it on ---------- */
+(async function loadDrop() {
+  try {
+    const r = await fetch("/api/drop", { cache: "no-store" });
+    if (!r.ok) return;
+    const d = await r.json();
+    if (!d.public) return;
+    const { initDrop } = await import("./drop.mjs");
+    initDrop($("dropMount"), { owner: false, sold: d.sold });
+  } catch {}
+})();

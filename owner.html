@@ -107,6 +107,40 @@
     </div>
   </div></section>
 
+  <section id="statsDash" hidden><div class="wrap">
+    <div class="head">
+      <span class="eyebrow">Only you can see this</span>
+      <h2>Visitors and clicks</h2>
+      <p class="lede">Anonymous counts from your public website: how many people visit, where they come from, and which jackets they look at and click. No names, emails or IP addresses are kept, and your own visits aren't counted while you're signed in on this device.</p>
+    </div>
+    <div class="tabs" id="statTabs">
+      <button data-d="1" aria-pressed="true">Today</button>
+      <button data-d="7" aria-pressed="false">7 days</button>
+      <button data-d="30" aria-pressed="false">30 days</button>
+    </div>
+    <div class="st-tiles" id="stTiles"></div>
+    <div class="card st-card">
+      <h3 id="stChartTitle">Page views by hour</h3>
+      <div class="st-chart" id="stChart"></div>
+    </div>
+    <div class="st-grid">
+      <div class="card"><h3>Where they came from</h3><p class="muted st-sub">Visits by source</p><div id="stSources"></div></div>
+      <div class="card"><h3>Devices</h3><p class="muted st-sub">Visitors by device</p><div id="stDevices"></div></div>
+      <div class="card"><h3>Buttons</h3><p class="muted st-sub">Taps on the main buttons</p><div id="stButtons"></div></div>
+    </div>
+    <div class="card st-card">
+      <h3>Jackets</h3>
+      <p class="muted st-sub">Seen: showed on screen in the grid. Opened: tapped to see photos. Checkout: tapped “I want this jacket”.</p>
+      <div class="st-table-wrap"><table class="st-table" id="stJackets"></table></div>
+      <button type="button" class="btn2 small" id="stMore" hidden style="margin-top:10px">Show all jackets</button>
+    </div>
+    <p class="muted st-tip-text">See exactly which links bring people in: add <code>?ref=</code> to the links you share, like <code>morethanjustclothing.netlify.app/?ref=instagram</code> in your Instagram bio, <code>?ref=depop</code> on Depop or <code>?ref=qr</code> on a printed QR code. Those visits then show under that name.</p>
+    <div class="st-foot">
+      <p class="muted" id="stUpdated"></p>
+      <button type="button" class="btn2 small" id="stReset">Clear all visitor data</button>
+    </div>
+  </div></section>
+
   <section id="revDash" hidden><div class="wrap">
     <div class="head">
       <span class="eyebrow">Only you can see this</span>
