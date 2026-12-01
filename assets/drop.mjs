@@ -68,7 +68,7 @@ const MARKUP = `<section id="drop" class="drop-top"><div class="wrap">
       <div class="dv-desc">
         <h3>Description</h3>
         <p id="dvBlurb" hidden></p>
-        <div class="dv-size"><span class="muted">Size</span><span class="sz" id="dvSize"></span><span class="muted" id="dvSizeNote"></span></div>
+        <div class="dv-size"><span class="muted">Size</span><span class="sz" id="dvSize"></span><span class="tag-sz" id="dvTag" hidden><span>Garment tagged size</span><b id="dvTagVal"></b></span><span class="muted" id="dvSizeNote"></span></div>
         <div class="dv-meas">
           <div><span>Pit to pit</span><b id="dvP2p"></b></div>
           <div><span>Top to bottom</span><b id="dvLen"></b></div>
@@ -93,24 +93,29 @@ const MARKUP = `<section id="drop" class="drop-top"><div class="wrap">
    Photos live in img/drop/NNN-k.jpg. To mark a piece sold, add its number to SOLD, e.g. const SOLD = [4, 12]; */
 const SOLD = new Set(); // filled live from the shared store; the owner marks pieces sold in the jacket viewer
 /* Photos for each piece, grouped from the CARHARTT DROP folder. The first one is the cover (front flat lay). */
-const DROP_PHOTOS = {"1":["001-1","001-2","001-3","001-4","001-5","001-8","001-6","001-7"],"2":["002-1","002-2","002-3","002-4","002-5","002-6"],"3":["003-1","003-2","003-3","003-5","003-7","003-8","003-9","003-10"],"4":["004-1","004-2","004-3","004-4","004-7","004-5","004-6"],"5":["005-1","005-2","005-3","005-4","005-5","005-8","005-6","005-7"],"6":["006-1","006-2","006-3","006-6","006-4","006-5"],"7":["007-1","007-4","007-5","007-6","007-8","007-2","007-3"],"8":["008-1","008-6","008-7","008-8","008-9","008-10","008-11","008-12","008-13","008-4","008-5"],"9":["009-1","009-2","009-3","009-4","009-5","009-6","009-7","009-8"],"10":["010-1","010-4","010-5","010-6r","010-7","010-2","010-3"],"11":["011-1","011-2","011-3","011-4","011-5","011-6","011-7","011-10","011-11","011-8","011-9"],"12":["012-5","012-6","012-7","012-8","012-9"],"13":["013-1","013-4","013-5","013-6","013-7","013-2","013-3"],"14":["014-1","014-2","014-3","014-4","014-7","014-5","014-6"],"15":["015-1","015-2","015-4","015-7","015-5","015-6"],"16":["016-1","016-2","016-3","016-4","016-5"],"17":["017-1","017-2","017-3","017-4","017-7","017-9","017-5","017-6"],"18":["018-1","018-3","018-4","018-8","018-9","018-11","018-5","018-6","018-7"],"19":["019-1","019-2","019-3","019-4","019-5","019-6","019-7"],"20":["020-1","020-5r","020-6","020-7","020-8","020-2","020-3r","020-4r"],"21":["021-1","021-2","021-3","021-4","021-7","021-5","021-6"],"22":["022-1","022-2r","022-3","022-6","022-7","022-4r","022-5"],"23":["023-1","023-3","023-4","023-8","023-6","023-7"],"24":["024-1","024-2","024-3","024-4","024-7","024-5","024-6"],"25":["025-1","025-2","025-3","025-4","025-5","025-6","025-10","025-8","025-9"],"26":["026-1","026-4","026-5","026-6","026-7","026-2","026-3"],"27":["027-2","027-3","027-6","027-7","027-4r","027-5"],"28":["028-1","028-2","028-3","028-4"],"29":["029-1","029-2","029-3","029-4","029-5","029-6","029-7"],"30":["030-1","030-2","030-3","030-4","030-5"],"31":["031-1","031-2","031-3"],"32":["032-1","032-2","032-3","032-4"],"33":["033-1","033-2","033-3","033-4","033-5","033-6","033-7","033-8"],"34":["034-1","034-2","034-3","034-4","034-5","034-6","034-7"],"35":["035-1","035-2","035-3","035-4","035-5","035-6"],"36":["036-1","036-2","036-3","036-4","036-5","036-6"],"37":["037-1","037-2","037-3","037-4","037-5","037-6","037-7"],"38":["038-1","038-2","038-3","038-4","038-5","038-6","038-7"],"39":["039-1","039-2","039-3","039-4"],"40":["040-1","040-2","040-3","040-4","040-5","040-6","040-7"],"41":["041-1","041-2","041-3"],"42":["042-1","042-2","042-3","042-4","042-5","042-6","042-7"],"43":["043-1","043-2","043-3","043-4","043-5","043-6","043-7"],"44":["044-1","044-2","044-3","044-4","044-5","044-6","044-7","044-8"]};
-const WOMENS = [21,23,24,25,26,32];
-const SIZE_OVERRIDE = {15:"XXL",44:"XXL"}; // owner's call
+const DROP_PHOTOS = {"1":["001-1","001-2","001-3","001-4","001-5","001-8","001-6","001-7"],"2":["002-1","002-2","002-3","002-4","002-5","002-6"],"3":["003-1","003-2","003-3","003-5","003-7","003-8","003-9","003-10"],"4":["004-1","004-2","004-3","004-4","004-7","004-5","004-6"],"5":["005-1","005-2","005-3","005-4","005-5","005-8","005-6","005-7"],"6":["006-1","006-2","006-3","006-6","006-4","006-5"],"7":["007-1","007-4","007-5","007-6","007-8","007-2","007-3"],"8":["008-1","008-6","008-7","008-8","008-9","008-10","008-11","008-12","008-13","008-4","008-5"],"9":["009-1","009-2","009-3","009-4","009-5","009-6","009-7","009-8"],"10":["010-1","010-4","010-5","010-6r","010-7","010-2","010-3"],"11":["011-1","011-2","011-3","011-4","011-5","011-6","011-7","011-10","011-11","011-8","011-9"],"12":["012-5","012-6","012-7","012-8","012-9"],"13":["013-1","013-4","013-5","013-6","013-7","013-2","013-3"],"14":["014-1","014-2","014-3","014-4","014-7","014-5","014-6"],"15":["015-1","015-2","015-4","015-7","015-5","015-6"],"16":["016-1","016-2","016-3","016-4","016-5"],"17":["017-1","017-2","017-3","017-4","017-7","017-9","017-5","017-6"],"18":["018-1","018-3","018-4","018-8","018-9","018-11","018-5","018-6","018-7"],"19":["019-1","019-2","019-3","019-4","019-5","019-6","019-7"],"20":["020-1","020-5r","020-6","020-7","020-8","020-2","020-3r","020-4r"],"21":["021-1","021-2","021-3","021-4","021-7","021-5","021-6"],"22":["022-1","022-2r","022-3","022-6","022-7","022-4r","022-5"],"23":["023-1","023-3","023-4","023-8","023-6","023-7"],"24":["024-1","024-2","024-3","024-4","024-7","024-5","024-6"],"25":["025-1","025-2","025-3","025-4","025-5","025-6","025-10","025-8","025-9"],"26":["026-1","026-4","026-5","026-6","026-7","026-2","026-3"],"27":["027-2","027-3","027-6","027-7","027-4r","027-5"],"28":["028-1","028-2","028-3","028-4"],"29":["029-1","029-2","029-3","029-4","029-5","029-6","029-7"],"30":["030-1","030-2","030-3","030-4","030-5"],"31":["031-1","031-2","031-3"],"32":["032-1","032-2","032-3","032-4"],"33":["033-1","033-2","033-3","033-4","033-5","033-6","033-7","033-8"],"34":["034-1","034-2","034-3","034-4","034-5","034-6","034-7"],"35":["035-1","035-2","035-3","035-4","035-5","035-6"],"36":["036-1","036-2","036-3","036-4","036-5","036-6"],"37":["037-1","037-2","037-3","037-4","037-5","037-6","037-7"],"38":["038-1","038-2","038-3","038-4","038-5","038-6","038-7"],"39":["039-1","039-2","039-3","039-4"],"40":["040-1","040-2","040-3","040-4","040-5","040-6","040-7"],"41":["041-1","041-2","041-3"],"42":["042-1","042-2","042-3","042-4","042-5","042-6","042-7"],"43":["043-1","043-2","043-3","043-4","043-5","043-6","043-7"],"44":["044-1","044-2","044-3","044-4","044-5","044-6","044-7","044-8"],"45":["045-1","045-2","045-3","045-4"],"46":["046-1","046-2","046-3","046-4","046-5","046-6","046-7"],"47":["047-1","047-2","047-3","047-4","047-5","047-6","047-7"],"48":["048-1","048-2","048-3","048-4","048-5"],"49":["049-1","049-2","049-3","049-4"],"50":["050-1","050-2","050-3","050-4","050-5","050-6"],"51":["051-1","051-2","051-3","051-4"],"52":["052-1","052-2","052-3","052-4"],"53":["053-1","053-2","053-3"],"54":["054-1","054-2","054-3","054-4","054-5"],"55":["055-1","055-2","055-3","055-4","055-5","055-6"],"56":["056-1","056-2","056-3","056-4"],"57":["057-1","057-2","057-3","057-4"],"58":["058-1","058-2","058-3","058-4","058-5","058-6","058-7"],"59":["059-1","059-2","059-3","059-4"],"60":["060-1","060-2","060-3","060-4","060-5","060-6"],"61":["061-1","061-2","061-3","061-4","061-5","061-6"],"62":["062-1","062-2","062-3","062-4","062-5"],"63":["063-1","063-2","063-3","063-4","063-5","063-6","063-7"],"64":["064-1","064-2","064-3","064-4","064-5"],"65":["065-1","065-2","065-3","065-4"],"66":["066-1","066-2","066-3","066-4","066-5"]};
+const WOMENS = [21,23,24,25,26,32,50,52];
+const SIZE_OVERRIDE = {16:"XL",20:"XS",22:"XXL"}; // sold pieces keep the size they sold as
+/* Size printed on the garment's own tag, shown in a small box beside the site size. */
+const TAGGED = {28:"2XT",29:"L",30:"L",31:"2XL",32:"Women's XS",33:"LT",34:"XL",35:"L",37:"XL",40:"XL",41:"L",42:"XXL",43:"L Tall",44:"XXL",
+  45:"L",46:"XL",47:"XL",49:"2XL",50:"Women's XL",52:"Women's M",56:"L",58:"L",59:"XL",60:"L",62:"L",63:"XL Tall",64:"XL Tall",65:"XL"};
 const VESTS = [21]; // listed as a jacket on the sheet, but it is sleeveless
-/* Measurements in inches, from the "Carhartt Drop Checkout Links" sheet:
-   [pit to pit, top to bottom, back length (only for pieces cut longer in back)]. */
-const MEASURE = {1:[26,26],2:[22,24],3:[24,25.5,27],4:[28,26.5],5:[24.5,26],6:[21,25,27],7:[24.5,26.5],8:[26,25],
-  9:[22,26.5],10:[25,26],11:[22,23.5],12:[24,24.5],13:[29,28],14:[24.5,26],15:[32,27],16:[25.5,24.5,26.5],
-  17:[26.5,24,26.5],18:[29.5,28.5],19:[28,31],20:[20,24.5,26.5],21:[18.5,24.5,26],22:[27,26,28],23:[25.5,24,26],
-  24:[22,23,25],25:[25,25.5],26:[20,24,26],27:[24,27.5],
-  /* second batch, read off the ruler photos */
-  28:[28,27],29:[26.5,28],30:[26,27.5],31:[29.5,33],32:[22,28],33:[27,28],34:[25,27.5],35:[25,27],
-  36:[26.5,28.5],37:[27.5,27.5],38:[26.5,27],39:[26.5,31],40:[26.5,28],41:[26,27.5],42:[27.5,28],43:[25.5,28.5]};
-/* Size from the 605 men's jacket chart: chest (B, pit to pit) sets the size, front length (A) is compared after.
-   Below S by more than 1" is XS; above XXXL by more than 1.5" is 4XL (off the chart). */
-const CHART = {sizes:["S","M","L","XL","XXL","XXXL"], B:[21.5,22.5,23.5,25,26.5,28], A:[25.65,26.15,26.65,27.15,27.65,28.15]};
+/* Measurements in inches: [pit to pit, top to bottom].
+   Top to bottom is the back measurement. Front measurements were removed (owner, Dec 1). */
+const MEASURE = {1:[26,26],2:[22,24],3:[24,27],4:[24.5,26.5],5:[24.5,26],6:[21,27],7:[24.5,26.5],8:[26,25],
+  9:[22,26.5],10:[25,26],11:[22,23.5],12:[24,24.5],13:[29,28],14:[24.5,26],15:[32,27],16:[25.5,26.5],
+  17:[26.5,26.5],18:[29.5,28.5],19:[28,31],20:[20,26.5],21:[18.5,26],22:[27,28],23:[25.5,26],
+  24:[22,25],25:[25,25.5],26:[20,26],27:[24,27.5],
+  /* second batch, re-measured by the owner (Nov 29) */
+  28:[29,29],29:[25,30.5],30:[24,27.5],31:[29,34],32:[19,28],33:[26.5,29.5],34:[27,30.5],35:[25.5,28],
+  36:[24,31.5],37:[28,28],38:[26,27],39:[25,29],40:[28,29],41:[25,27],42:[28.5,28],43:[25,30],44:[29,30],
+  /* third batch, from the Checkout Links sheet (Dec 1) */
+  45:[22.5,26],46:[26.5,29],47:[25,29],48:[24.5,26.5],49:[29.5,28],50:[23.5,28],51:[24,26],52:[22,25],53:[24,26],54:[26,27],55:[26.5,26.5],56:[25,29.5],57:[25,27.5],58:[27,29.5],59:[26.5,31],60:[25.5,31],61:[30,30.5],62:[25,30],63:[28,28.5],64:[27,29.5],65:[27,29],66:[29,29]};
+/* Men's size guide (owner's, Nov 30): pit to pit in inches, measured to the half inch.
+   Under 20" is XS; over 32" is 4XL. */
+const GUIDE = [["S",20,22],["M",22.5,24.5],["L",25,26],["XL",26.5,28],["XXL",28.5,29],["XXXL",29.5,32]];
 const SIZE_ORDER = ["XS","S","M","L","XL","XXL","XXXL","4XL"];
-/* Women's chart: A = bust (all the way around, so pit to pit x2), C = front length. Sized XS to XL; bigger pieces are XL. */
+/* Women's chart: A = bust (all the way around, so pit to pit x2), C = length. Sized XS to XL; bigger pieces are XL. */
 const WCHART = {sizes:["XS","S","M","L","XL"], bust:[32,34,36,38,40], len:[20.5,21,21.5,22,22.5], us:["4","6","8–10","12–14","16–18"]};
 function womensSize(m){
   const bust=m[0]*2, len=m[1]||0;
@@ -120,15 +125,14 @@ function womensSize(m){
 }
 function chartSize(m){
   const c=m&&m[0]; if(!c) return {size:"",note:""};
-  if(c<CHART.B[0]-1) return {size:"XS",note:"Smaller than the chart's S (21½″ chest)."};
-  if(c>CHART.B[5]+1.5) return {size:"4XL",note:"Bigger than the chart's XXXL (28″ chest)."};
-  const i=CHART.sizes.map((s,k)=>k).sort((a,b)=>Math.abs(CHART.B[a]-c)-Math.abs(CHART.B[b]-c))[0];
-  const sz=CHART.sizes[i], A=CHART.A[i], d=(m[1]||A)-A, fr=v=>String(Math.round(v*4)/4).replace(".25","¼").replace(".5","½").replace(".75","¾");
-  const note = d>1 ? `Longer than a standard ${sz} (${fr(A)}″ front length).` : d<-1 ? `Shorter than a standard ${sz} (${fr(A)}″ front length).` : `True to size for length.`;
-  return {size:sz,note};
+  const fr=v=>String(v).replace(".5","½");
+  if(c<GUIDE[0][1]) return {size:"XS",note:`Under ${fr(GUIDE[0][1])}″ pit to pit, smaller than our S.`};
+  const top=GUIDE[GUIDE.length-1]; if(c>top[2]) return {size:"4XL",note:`Over ${fr(top[2])}″ pit to pit, bigger than our XXXL.`};
+  const g=GUIDE.find(([,lo,hi])=>c>=lo&&c<=hi)||GUIDE.reduce((b,x)=>Math.abs((x[1]+x[2])/2-c)<Math.abs((b[1]+b[2])/2-c)?x:b);
+  return {size:g[0],note:`Our ${g[0]} is ${fr(g[1])}–${fr(g[2])}″ pit to pit.`};
 }
-/* Short description and flaws, shown under Description (second batch). */
-const DESC = {"28": "Realtree Xtra camo duck active jacket with a black quilted lining, hood and black knit cuffs and waistband. Clean overall with light, even wear and no holes or stains to note.", "29": "Peat green washed duck snap-front jacket with a fleece-lined collar, flap chest pockets and a curved hand pocket. Light fading and soft wear at the cuffs and edges, no holes.", "30": "Moss green duck hooded jacket with a navy quilted lining and slash hand pockets. Shows dark grime and staining across the front and sleeves, with light fraying at a cuff.", "31": "Moss green chore coat with a brown corduroy collar, plaid blanket lining, four snap pockets and a zip chest pocket. Even fading and light wear at the collar and edges, no holes.", "32": "Army green women's traditional coat with a black quilted lining, hook-and-loop storm flap and flap chest pockets. Very clean with only light wear.", "33": "Faded brown duck active jacket with a black quilted lining and brown knit cuffs and waistband. Sun fading across the back and shoulders and a few small spots on one sleeve.", "34": "Mocha duck hooded jacket with a cream sherpa lining, snap front and flap chest pockets. Clean with light wear and only faint marks.", "35": "Dark brown duck hooded jacket with a cream sherpa lining and snap flap chest pockets. One small mark on the lower back, otherwise clean with light wear.", "36": "Sandstone duck hooded jacket with a grey fleece lining, zip chest pocket and brown knit inner cuffs. Light staining on the front, overall fading and wear at the cuffs.", "37": "Tan duck active jacket with a black quilted lining and brown knit trim. Both cuffs are blown out and frayed, with small holes on the sleeves and light staining.", "38": "Bleached cream duck active jacket with a black quilted lining and brown knit trim, heavily broken in. Torn and patched front panel, frayed cuffs and stains on the chest and sleeves.", "39": "Bleached white duck traditional coat with a tan corduroy collar and a striped blanket lining. Heavy grey staining throughout, frayed cuffs and worn pocket edges with small holes.", "40": "Sandstone duck hooded snap jacket with a black sherpa lining, flap chest pockets and knit inner cuffs. One cuff is blown out, the hand pockets are frayed and there is a white paint mark on a sleeve.", "41": "Black duck active jacket with a black quilted lining and knit cuffs and waistband. Very clean, close to new with no flaws to note.", "42": "Black duck active jacket with a quilted lining and black knit trim. Paint splatter across the front and sleeves, with frayed cuffs and waistband and a few small holes.", "43": "Black duck hooded jacket with a grey sherpa lining, zip chest pocket and slash hand pockets. Even fading with light wear at the cuffs and small marks on a sleeve.", "44": "Black duck arctic coat with a black corduroy collar, quilted lining and zip front with a storm flap. Overall fading and light wear, no holes."};
+/* Short description and flaws, shown under Description (second and third batch). */
+const DESC = {"28": "Realtree Xtra camo duck active jacket with a black quilted lining, hood and black knit cuffs and waistband. Clean overall with light, even wear and no holes or stains to note.", "29": "Peat green washed duck snap-front jacket with a fleece-lined collar, flap chest pockets and a curved hand pocket. Light fading and soft wear at the cuffs and edges, no holes.", "30": "Moss green duck hooded jacket with a navy quilted lining and slash hand pockets. Shows dark grime and staining across the front and sleeves, with light fraying at a cuff.", "31": "Moss green chore coat with a brown corduroy collar, plaid blanket lining, four snap pockets and a zip chest pocket. Even fading and light wear at the collar and edges, no holes.", "32": "Army green women's traditional coat with a black quilted lining, hook-and-loop storm flap and flap chest pockets. Very clean with only light wear.", "33": "Faded brown duck active jacket with a black quilted lining and brown knit cuffs and waistband. Sun fading across the back and shoulders and a few small spots on one sleeve.", "34": "Mocha duck hooded jacket with a cream sherpa lining, snap front and flap chest pockets. Clean with light wear and only faint marks.", "35": "Dark brown duck hooded jacket with a cream sherpa lining and snap flap chest pockets. One small mark on the lower back, otherwise clean with light wear.", "36": "Sandstone duck hooded jacket with a grey fleece lining, zip chest pocket and brown knit inner cuffs. Light staining on the front, overall fading and wear at the cuffs.", "37": "Tan duck active jacket with a black quilted lining and brown knit trim. Both cuffs are blown out and frayed, with small holes on the sleeves and light staining.", "38": "Bleached cream duck active jacket with a black quilted lining and brown knit trim, heavily broken in. Torn and patched front panel, frayed cuffs and stains on the chest and sleeves.", "39": "Bleached white duck traditional coat with a tan corduroy collar and a striped blanket lining. Heavy grey staining throughout, frayed cuffs and worn pocket edges with small holes.", "40": "Sandstone duck hooded snap jacket with a black sherpa lining, flap chest pockets and knit inner cuffs. One cuff is blown out, the hand pockets are frayed and there is a white paint mark on a sleeve.", "41": "Black duck active jacket with a black quilted lining and knit cuffs and waistband. Very clean, close to new with no flaws to note.", "42": "Black duck active jacket with a quilted lining and black knit trim. Paint splatter across the front and sleeves, with frayed cuffs and waistband and a few small holes.", "43": "Black duck hooded jacket with a grey sherpa lining, zip chest pocket and slash hand pockets. Even fading with light wear at the cuffs and small marks on a sleeve.", "44": "Black duck arctic coat with a black corduroy collar, quilted lining and zip front with a storm flap. Overall fading and light wear, no holes.", "45": "Tan duck vest with a brown knit collar, black quilted lining and lower patch pockets. Light marks on the front pockets and soft, even fading, no holes.", "46": "Dark brown duck vest with a cream sherpa lining and collar, zip chest pocket and lower hand pockets. White paint splatter across the front and a few spots on the back.", "47": "Washed black duck vest with a mock neck collar, zip hand pockets and a skull zipper pull. Even fading with a few small light spots on the chest.", "48": "Gravel grey duck hooded vest with a black fleece lining and slash hand pockets. Heavily worn with a small hole and an oil stain on the front, overall fading and fraying at the hem.", "49": "Gravel grey washed duck active jacket with a black quilted lining, hood and knit cuffs and waistband. Very clean with only light wear.", "50": "Faded plum duck women's hooded jacket with a sherpa-lined body and hood, snap front over a zipper and snap cuffs. Light, even fading with no holes or stains to note.", "51": "Black duck active jacket made in the USA, with a quilted lining, hood and black knit cuffs and waistband. Even fading with light wear and a few faint marks on the front.", "52": "Black duck women's active jacket with a quilted lining, hood and knit cuffs and waistband. Light fading with a few small spots on the front.", "53": "Black duck active jacket faded to a blue-black, with a quilted lining, hood and knit cuffs and waistband. Light paint specks, a small red mark on the right side and light wear at the cuffs.", "54": "Black duck active jacket made in the USA, with a quilted lining, hood and knit trim, and a previous owner's name written on the label. White paint flecks on the front and light wear at the hem.", "55": "Black duck active jacket with a quilted lining, hood and a red embroidered script logo on the chest. Heavy white paint splatter across the front and sleeves, a frayed cuff and a small hole on one sleeve.", "56": "Black washed duck utility jacket with a grey sherpa lining and hood, snap front over a zipper, snap flap chest pockets and a pen pocket. Very clean with only light wear.", "57": "Faded black duck hooded jacket with a cream sherpa lining, zip chest pocket and slash hand pockets. Even fading with light wear at the cuffs and hem.", "58": "Black duck jacket with a black corduroy collar, black sherpa lining, zip chest pocket and underarm gussets. Even fading with light wear on the sleeves and shoulders.", "59": "Black duck arctic coat with a black corduroy collar, quilted lining and a zip front under a hook-and-loop storm flap. Clean with light, even wear.", "60": "Black duck traditional coat with a black corduroy collar, quilted lining, snap flap chest pockets and a zip front with a snap storm flap. Clean with light wear.", "61": "Black duck coat with a tan corduroy collar, quilted lining and an embroidered script logo on the chest. White scuff marks on the front and worn, frayed cuffs.", "62": "Faded black duck arctic coat with a black corduroy collar, quilted lining and Montana Signworks embroidered on the chest. Heavy fading throughout, paint specks on the back and worn cuffs.", "63": "Black duck active jacket sun-faded to a washed blue-grey, with a quilted lining, hood and knit cuffs and waistband. Small tears near the elbow and shoulder seam and a frayed cuff.", "64": "Black duck active jacket in a tall fit, made in the USA, with a quilted lining, hood and knit cuffs and waistband. Light fading and wear, no holes to note.", "65": "Black duck active jacket with a quilted lining, hood, zip chest pocket and knit cuffs and waistband. Very clean with only light wear.", "66": "Black duck active jacket faded to a blue-black, with a quilted lining, hood and knit cuffs and waistband. Grime and light paint marks across the front and sleeves, with wear at the cuffs."};
 const DROP = [
   [1,"Sandstone Sherpa Mock Neck Vest",49.99,"https://square.link/u/OpUqFfrV"],
   [2,"Bleached Cream Sherpa Duck Vest",49.99,"https://square.link/u/KN5eiJ66"],
@@ -174,7 +178,30 @@ const DROP = [
   [41,"Clean Black Quilted Active Jacket",149.99,"https://square.link/u/X1GmNx2D"],
   [42,"Paint Splattered Black Active Jacket",149.99,"https://square.link/u/8PoEqMca"],
   [43,"Black Sherpa Lined Hooded Jacket",149.99,"https://square.link/u/mN3Wwdsa"],
-  [44,"Black Corduroy Collar Arctic Coat",149.99,"https://square.link/u/xylGYcXA"]
+  [44,"Black Corduroy Collar Arctic Coat",149.99,"https://square.link/u/xylGYcXA"],
+  /* third batch: prices and Square links from the Checkout Links sheet (Dec 1) */
+  [45,"Tan Knit Collar Quilted Duck Vest",49.99,"https://square.link/u/Ue1MVk6G"],
+  [46,"Paint Splattered Brown Sherpa Vest",49.99,"https://square.link/u/dQ6sALLz"],
+  [47,"Washed Black Mock Neck Vest",49.99,"https://square.link/u/erhKbrW0"],
+  [48,"Distressed Gravel Hooded Duck Vest",29.99,"https://square.link/u/qCDdhyfz"],
+  [49,"Clean Gravel Grey Hooded Active Jacket",149.99,"https://square.link/u/YYEWMHu6"],
+  [50,"Faded Plum Womens Sherpa Hooded Jacket",149.99,"https://square.link/u/bBYmumI3"],
+  [51,"Made In USA Black Active Jacket",149.99,"https://square.link/u/NpyhANuf"],
+  [52,"Black Womens Hooded Active Jacket",149.99,"https://square.link/u/IwTLOJO6"],
+  [53,"Faded Blue Black Active Jacket",149.99,"https://square.link/u/DiagoyPq"],
+  [54,"Paint Flecked Black Active Jacket",149.99,"https://square.link/u/KgkjDaX2"],
+  [55,"Red Script Paint Splattered Active Jacket",149.99,"https://square.link/u/1bi97YU8"],
+  [56,"Black Sherpa Lined Utility Jacket",149.99,"https://square.link/u/diVm1lot"],
+  [57,"Faded Black Sherpa Hooded Jacket",149.99,"https://square.link/u/wqgt0XOR"],
+  [58,"Black Corduroy Collar Sherpa Lined Jacket",149.99,"https://square.link/u/37VtUQ2r"],
+  [59,"Clean Black Arctic Traditional Coat",149.99,"https://square.link/u/0Ny6BDbd"],
+  [60,"Black Relaxed Fit Traditional Coat",149.99,"https://square.link/u/2uVjHYBq"],
+  [61,"Black Tan Corduroy Collar Coat",149.99,"https://square.link/u/OX0fDpJZ"],
+  [62,"Montana Signworks Faded Arctic Coat",124.99,"https://square.link/u/qqhuGPjC"],
+  [63,"Sun Faded Black Hooded Active Jacket",149.99,"https://square.link/u/eqWzgVox"],
+  [64,"Tall Black Quilted Active Jacket",149.99,"https://square.link/u/1AKq0A3I"],
+  [65,"Clean Black Zip Pocket Active Jacket",124.99,"https://square.link/u/uOdw5yHx"],
+  [66,"Worn In Black Hooded Active Jacket",99.99,"https://square.link/u/YKJdAwl6"]
 ].map(([n,name,price,payLink])=>({n,name,price,payLink,
   kind:(/vest/i.test(name)||VESTS.includes(n))?"vest":"jacket",
   gender: WOMENS.includes(n) ? "womens" : "mens",
@@ -182,6 +209,10 @@ const DROP = [
   get status(){ return SOLD.has(n)?"sold":"available"; },
   photos:(DROP_PHOTOS[n]||[]).map(f=>`/img/drop/${f}.jpg`)}));
 
+
+/* Visit counting: the public page's tracker (track.mjs) listens for these. The owner page has no tracker, so nothing is counted there. */
+const emit = ev => { try { window.dispatchEvent(new CustomEvent("mtjc:track", { detail: ev })); } catch {} };
+export const jacketName = n => (DROP.find(d=>d.n===Number(n))||{}).name || "";
 
 function buildDrop(){
   const no = n => `No. ${String(n).padStart(3,"0")}`;
@@ -232,7 +263,7 @@ function buildDrop(){
     $("dropCount").textContent = `${view.length} of ${DROP.length} pieces${sold?` · ${sold} sold`:""}`;
     if(!view.length){ const p=document.createElement("p"); p.className="drop-empty"; p.textContent="Nothing in that size and type. Try another size or switch to All."; $("dropGrid").replaceChildren(p); return; }
     $("dropGrid").replaceChildren(...view.map((d,i)=>{
-      const b=document.createElement("button"); b.type="button"; b.className="jk"+(d.status==="sold"?" sold":"");
+      const b=document.createElement("button"); b.type="button"; b.className="jk"+(d.status==="sold"?" sold":""); b.dataset.n=d.n;
       b.setAttribute("aria-label",`${OPT.owner?no(d.n)+": ":""}${d.name}, size ${d.size}, ${money(d.price)}${d.status==="sold"?", sold":""}`);
       const ph=document.createElement("div"); ph.className="ph";
       if (OPT.owner){ const t=document.createElement("span"); t.className="tag-no"; t.textContent=no(d.n); ph.append(t); }
@@ -284,10 +315,12 @@ function buildDrop(){
     $("dvP2p").textContent=inch(m[0]);
     const bl=$("dvBlurb"), dt=DESC[d.n]; bl.hidden=!dt; bl.textContent=dt||"";
     $("dvSize").textContent=d.size||"—";
+    const tg=TAGGED[d.n]; $("dvTag").hidden=!tg; $("dvTagVal").textContent=tg||"";
     $("dvSizeNote").textContent = !d.size ? "" : d.gender==="womens" ? `Women's US ${d.us}. Based on our women's size chart. ${d.sizeNote}`.trim() : `Based on our men's size chart. ${d.sizeNote}`.trim();
-    $("dvLen").textContent = m[2] ? `${inch(m[1])} front, ${inch(m[2])} back` : inch(m[1]);
+    $("dvLen").textContent = inch(m[1]);
     const st=$("dvStatus"); st.className="pill dv-status "+d.status; st.textContent=d.status;
     renderShot(); renderAsk(d); renderOwnerSold(d);
+    if (!OPT.owner) emit({ e:"open", n:d.n });
     // preload neighbours so swiping feels instant
     [cur+1,cur-1].forEach(j=>{ const x=view[(j+view.length)%view.length]; if(x) new Image().src=x.photos[0]; });
   }
@@ -307,6 +340,7 @@ function buildDrop(){
     if (d.status==="sold"){ const p=document.createElement("p"); p.className="muted"; p.textContent="This one has sold. Keep clicking through, there's more."; box.append(p); return; }
     if (!d.payLink){ const p=document.createElement("p"); p.className="muted"; p.textContent="Checkout opens soon. Reach out if you want first dibs on this one."; box.append(p); return; }
     const a=document.createElement("a"); a.className="cta"; a.href=d.payLink; a.target="_blank"; a.rel="noopener"; a.textContent="I want this jacket";
+    a.addEventListener("click",()=>emit({ e:"buy", n:d.n }));
     const p=document.createElement("p"); p.className="muted"; p.textContent="Checkout opens in a new tab. Pay with Apple Pay or card through Square. $9.99 shipping is added at checkout.";
     box.append(a,p);
   }
