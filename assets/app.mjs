@@ -1,5 +1,5 @@
 import {
-  CONFIG, ALL_SLOTS, DURATIONS, fits, isRequestOnly, upcomingAway, keyOf,
+  CONFIG, ALL_SLOTS, DURATIONS, fits, startPassed, isRequestOnly, upcomingAway, keyOf,
   fmtTime, fmtDur, fmtRange, fmtDate, fmtCode
 } from "./config.mjs";
 import { makeCalendar } from "./calendar.mjs";
@@ -63,7 +63,7 @@ function renderSlots() {
   for (const t of ALL_SLOTS) {
     const b = document.createElement("button"); b.type = "button"; b.className = "slot";
     b.textContent = fmtTime(t); b.disabled = !fits(k, t, state.duration, state.avail);
-    b.title = b.disabled ? "Not available for this length" : fmtRange(t, state.duration);
+    b.title = b.disabled ? (startPassed(k, t) ? "This time has already passed" : "Not available for this length") : fmtRange(t, state.duration);
     b.setAttribute("aria-pressed", String(state.selTime === t));
     b.onclick = () => { state.selTime = t; renderSlots(); };
     box.append(b);

@@ -1,4 +1,4 @@
-import { CONFIG, ALL_SLOTS, keyOf, fromKey, fmtDate, isOpenDay, isRequestOnly, fits, awayFor } from "./config.mjs";
+import { CONFIG, ALL_SLOTS, keyOf, fromKey, fmtDate, isOpenDay, isRequestOnly, fits, awayFor, startPassed } from "./config.mjs";
 
 const DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 export const today = () => { const t = new Date(); t.setHours(0, 0, 0, 0); return t; };
@@ -53,7 +53,7 @@ export function makeCalendar({ els, mode, getAvail, getSelected, onPick, countFo
           b.classList.add("off"); b.disabled = true;
           if (inRange && awayFor(k)) s.textContent = "Away";
           else if (inRange && closed) s.textContent = "Closed";
-          else if (inRange && isOpenDay(k)) s.textContent = "Full";
+          else if (inRange && isOpenDay(k) && !ALL_SLOTS.every(t => startPassed(k, t))) s.textContent = "Full";
           label = "unavailable";
         } else {
           if (isRequestOnly(k)) { b.classList.add("ask"); s.textContent = "By request"; }

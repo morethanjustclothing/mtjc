@@ -12,7 +12,8 @@ export const CONFIG = {
   regularDays: [1, 2, 3, 4, 5],   // Mon–Fri (0 = Sunday)
   requestOnlyDays: [0, 6],        // Sat & Sun: can be requested, at the owner's discretion
   monthsAhead: 2,             // how far ahead people can request
-  minNoticeDays: 1,           // earliest request is this many days from today
+  minNoticeDays: 0,           // 0 = same-day requests allowed, for start times later than right now
+  timeZone: "America/New_York", // the shop's clock, used to hide start times that have already passed today
 
   // Away periods: nobody can request these days (dates included, written YYYY-MM-DD).
   // Booking reopens on its own the day after "to". Delete or change a line to adjust.
@@ -52,9 +53,22 @@ export function blocksFor(t, dur) {
   for (let m = toMin(t); m < toMin(t) + (Number(dur) || CONFIG.minDuration); m += CONFIG.stepMinutes) out.push(fromMin(m));
   return out;
 }
+/* The shop's current date key and minute of the day (in CONFIG.timeZone, wherever the code runs). */
+export function shopNow(now = new Date()) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", {
+    timeZone: CONFIG.timeZone, year: "numeric", month: "2-digit", day: "2-digit",
+    hour: "2-digit", minute: "2-digit", hourCycle: "h23"
+  }).formatToParts(now).map(x => [x.type, x.value]));
+  return { key: `${p.year}-${p.month}-${p.day}`, min: Number(p.hour) * 60 + Number(p.minute) };
+}
+/* Has start time t on day k already passed? Same-day starts must be later than right now. */
+export function startPassed(k, t, now = new Date()) {
+  const n = shopNow(now);
+  return k < n.key || (k === n.key && toMin(t) <= n.min);
+}
 /* Does a visit starting at t for dur minutes fit on day k, given closed days and booked blocks? */
 export function fits(k, t, dur, avail) {
-  if (!isOpenDay(k) || avail.blocked?.[k]) return false;
+  if (!isOpenDay(k) || avail.blocked?.[k] || startPassed(k, t)) return false;
   const taken = avail.taken?.[k] || [];
   return blocksFor(t, dur).every(b => ALL_SLOTS.includes(b) && !taken.includes(b));
 }
