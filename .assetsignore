@@ -1,0 +1,16 @@
+# Files Cloudflare should not publish as part of the website
+node_modules
+.git
+.wrangler
+.netlify
+cloudflare-worker.mjs
+cloudflare-blobs-d1.mjs
+netlify
+wrangler.jsonc
+package.json
+package-lock.json
+netlify.toml
+README.md
+.assetsignore
+.gitignore
+api.mjs
