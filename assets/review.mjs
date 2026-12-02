@@ -1,3 +1,4 @@
+import "./track.mjs"; // anonymous page-view count for the owner
 const $ = id => document.getElementById(id);
 const code = (new URLSearchParams(location.search).get("code") || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
 const words = { 1: "Poor", 2: "Fair", 3: "Good", 4: "Great", 5: "Excellent" };

@@ -3,6 +3,7 @@ import {
   fmtTime, fmtDur, fmtRange, fmtDate, fmtCode
 } from "./config.mjs";
 import { makeCalendar } from "./calendar.mjs";
+import { track } from "./track.mjs";
 
 const $ = id => document.getElementById(id);
 const store = {
@@ -99,7 +100,7 @@ $("reqForm").addEventListener("submit", async e => {
   $("sendBtn").disabled = false; $("sendBtn").textContent = "Send request";
 
   if (res && res.ok) {
-    if (data.code) { notifyOwner(item, data.code); rememberCode(data.code); }
+    if (data.code) { notifyOwner(item, data.code); rememberCode(data.code); track({ e: "book" }); }
     showSent(item, data.code);
     loadAvailability();
   } else if (res && res.status === 409) {
