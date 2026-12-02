@@ -19,6 +19,10 @@
   "d1_databases": [
     { "binding": "DB", "database_name": "mtjc-db" }
   ],
+  // Emails each new appointment request. The address must be verified in Email Routing.
+  "send_email": [
+    { "name": "EMAIL", "destination_address": "morethanjustclothingbusiness@gmail.com" }
+  ],
   // Your own domain, with and without www. Listed here so every update keeps them attached.
   "routes": [
     { "pattern": "morethanjustclothing.com", "custom_domain": true },
