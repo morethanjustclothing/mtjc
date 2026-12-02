@@ -20,6 +20,9 @@
 // Drop:    GET  /api/drop                    -> {public, sold}; visitors see the drop only when public is true
 //          POST /api/owner/drop     {public?, sold?}  (owner)
 //          POST /api/owner/add      {date,time,duration,name,phone,email,notes} -> add an approved appointment by hand
+// Visits:  POST /api/track                   -> anonymous page views and clicks from the public pages
+//          GET  /api/owner/stats?days=1|7|30 -> visitor and click totals for the owner page
+//          POST /api/owner/stats-reset       -> clear all visitor data
 
 import { getStore } from "@netlify/blobs";
 import { createHash, timingSafeEqual, randomInt } from "node:crypto";
@@ -128,6 +131,91 @@ async function rateLimited(s, ip) {
   return n > 8;
 }
 
+/* ---------- visits and clicks ----------
+   Anonymous: each device gets a random id, and no names, emails or IP addresses are stored.
+   Every batch of events is saved as its own small record under stats/ev/<day>/ (no two visitors write the same record).
+   When the owner opens the stats, finished days are added up into stats/day/<day> and their raw records removed. */
+const TZ = "America/New_York";
+const dayKey = t => new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(t));
+const hourOf = t => Number(new Intl.DateTimeFormat("en-US", { timeZone: TZ, hour: "numeric", hourCycle: "h23" }).format(new Date(t))) % 24;
+const daysBack = (key, n) => { const d = new Date(key + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() - n); return d.toISOString().slice(0, 10); };
+const EVENTS = ["view", "imp", "open", "buy", "cta", "book"];
+const CTAS = ["availability", "visit", "maps"];
+const DEVICES = ["phone", "tablet", "computer"];
+const BOT_UA = /bot|crawl|spider|slurp|headless|lighthouse|facebookexternalhit|embedly|preview|curl|wget|python|monitor/i;
+const anonId = v => String(v || "").replace(/[^A-Za-z0-9]/g, "").slice(0, 16);
+const JK_SLOT = { imp: 0, open: 1, buy: 2 };
+
+function cleanHit(b, now) {
+  if (!b || typeof b !== "object") return null;
+  const v = anonId(b.v), sid = anonId(b.s);
+  if (v.length < 6 || sid.length < 6) return null;
+  const ev = (Array.isArray(b.ev) ? b.ev : []).slice(0, 200).map(x => {
+    if (!x || !EVENTS.includes(x.e)) return null;
+    if (x.e in JK_SLOT) { const n = Number(x.n); return Number.isInteger(n) && n > 0 && n < 1000 ? { e: x.e, n } : null; }
+    if (x.e === "cta") return CTAS.includes(x.k) ? { e: "cta", k: x.k } : null;
+    return { e: x.e };
+  }).filter(Boolean);
+  if (!ev.length) return null;
+  const src = clip(b.src, 30).replace(/[^\w .&'-]/g, "") || "Direct";
+  return { t: now, v, s: sid, p: b.p === "review" ? "review" : "home", src, dev: DEVICES.includes(b.dev) ? b.dev : "computer", ev };
+}
+const emptyDay = () => ({ views: 0, vis: {}, ses: {}, jk: {}, cta: {}, book: 0, hours: Array(24).fill(0) });
+function addHit(d, h) {
+  if (!(h.v in d.vis)) d.vis[h.v] = h.dev;
+  if (!(h.s in d.ses)) d.ses[h.s] = h.src;
+  for (const x of h.ev) {
+    if (x.e === "view") { d.views++; d.hours[hourOf(h.t)]++; }
+    else if (x.e === "book") d.book++;
+    else if (x.e === "cta") d.cta[x.k] = (d.cta[x.k] || 0) + 1;
+    else (d.jk[x.n] ||= [0, 0, 0])[JK_SLOT[x.e]]++;
+  }
+}
+async function statsFor(s, days) {
+  const today = dayKey(Date.now());
+  const keys = Array.from({ length: days }, (_, i) => daysBack(today, days - 1 - i));
+  const { blobs } = await s.list({ prefix: "stats/ev/" });
+  const rawByDay = {};
+  for (const b of blobs) (rawByDay[b.key.split("/")[2]] ||= []).push(b.key);
+  // add up finished days that still have raw records (including late ones from just before midnight)
+  for (const k of Object.keys(rawByDay)) {
+    if (k >= today) continue;
+    const day = (await s.get(`stats/day/${k}`, { type: "json" })) || emptyDay();
+    const hits = (await Promise.all(rawByDay[k].map(key => s.get(key, { type: "json" })))).filter(Boolean);
+    hits.forEach(h => addHit(day, h));
+    await s.setJSON(`stats/day/${k}`, day);
+    await Promise.all(rawByDay[k].map(key => s.delete(key)));
+  }
+  const byDay = await Promise.all(keys.map(async k => {
+    if (k !== today) return (await s.get(`stats/day/${k}`, { type: "json" })) || emptyDay();
+    const d = emptyDay();
+    const hits = (await Promise.all((rawByDay[k] || []).map(key => s.get(key, { type: "json" })))).filter(Boolean);
+    hits.sort((a, b) => a.t - b.t).forEach(h => addHit(d, h));
+    return d;
+  }));
+  const vis = {}, ses = {}, jk = {}, cta = {};
+  let views = 0, book = 0;
+  byDay.forEach(d => {
+    views += d.views; book += d.book;
+    for (const k in d.vis) if (!(k in vis)) vis[k] = d.vis[k];
+    for (const k in d.ses) if (!(k in ses)) ses[k] = d.ses[k];
+    for (const k in d.cta) cta[k] = (cta[k] || 0) + d.cta[k];
+    for (const n in d.jk) { const t = (jk[n] ||= [0, 0, 0]); d.jk[n].forEach((v, i) => t[i] += v); }
+  });
+  const tally = obj => Object.entries(Object.values(obj).reduce((m, x) => (m[x] = (m[x] || 0) + 1, m), {}))
+    .map(([name, count]) => ({ name, count })).sort((a, b) => b.count - a.count);
+  const jackets = Object.entries(jk).map(([n, [seen, opened, checkout]]) => ({ n: Number(n), seen, opened, checkout }))
+    .sort((a, b) => b.opened - a.opened || b.checkout - a.checkout || b.seen - a.seen || a.n - b.n);
+  const sum = i => jackets.reduce((t, j) => t + [j.seen, j.opened, j.checkout][i], 0);
+  return {
+    days, today, from: keys[0], timeZone: TZ, updatedAt: Date.now(),
+    totals: { visitors: Object.keys(vis).length, visits: Object.keys(ses).length, views, seen: sum(0), opened: sum(1), checkout: sum(2), requests: book },
+    series: days === 1 ? byDay[0].hours.map((v, h) => ({ h, views: v }))
+      : keys.map((k, i) => ({ d: k, views: byDay[i].views, visitors: Object.keys(byDay[i].vis).length })),
+    sources: tally(ses), devices: tally(vis), buttons: cta, jackets
+  };
+}
+
 export default async (req, context) => {
   const url = new URL(req.url);
   const path = url.pathname.replace(/^\/api\/?/, "").replace(/\/$/, "");
@@ -214,6 +302,15 @@ export default async (req, context) => {
       if (!r) return fail(404, "No request found with that code. Check it and try again.");
       const { date, time, duration, size, status, ownerNote, createdAt, updatedAt } = r;
       return json({ code, date, time, duration, size, status, ownerNote, createdAt, updatedAt });
+    }
+
+    if (path === "track" && method === "POST") {
+      const done = new Response(null, { status: 204, headers: { "cache-control": "no-store" } });
+      if (BOT_UA.test(req.headers.get("user-agent") || "")) return done;
+      const now = Date.now();
+      const hit = cleanHit(await readBody(req), now);
+      if (hit) await s.setJSON(`stats/ev/${dayKey(now)}/${now}-${newCode()}`, hit);
+      return done;
     }
 
     // ---------- owner ----------
@@ -331,6 +428,17 @@ export default async (req, context) => {
         const b = await readBody(req);
         await s.delete(`invites/${cleanCode(b?.code)}`);
         return json({ ok: true });
+      }
+
+      if (action === "stats" && method === "GET") {
+        const days = [1, 7, 30].includes(Number(url.searchParams.get("days"))) ? Number(url.searchParams.get("days")) : 1;
+        return json(await statsFor(s, days));
+      }
+
+      if (action === "stats-reset" && method === "POST") {
+        const { blobs } = await s.list({ prefix: "stats/" });
+        await Promise.all(blobs.map(b => s.delete(b.key)));
+        return json({ ok: true, cleared: blobs.length });
       }
 
       if (action === "delete" && method === "POST") {
