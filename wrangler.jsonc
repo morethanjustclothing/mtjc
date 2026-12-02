@@ -1,0 +1,23 @@
+// Cloudflare setup for More Than Just Clothing.
+// The site's pages and photos are served as static files. Only /api/* runs server code:
+// the same netlify/functions/api.mjs the Netlify site uses, with its storage swapped for
+// a Cloudflare D1 database (see cloudflare-blobs-d1.mjs).
+{
+  "name": "mtjc",
+  "main": "cloudflare-worker.mjs",
+  "compatibility_date": "2026-11-29",
+  "compatibility_flags": ["nodejs_compat"],
+  "alias": {
+    "@netlify/blobs": "./cloudflare-blobs-d1.mjs"
+  },
+  "assets": {
+    "directory": "./",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  // Created automatically on the first deploy if it doesn't exist yet.
+  "d1_databases": [
+    { "binding": "DB", "database_name": "mtjc-db" }
+  ],
+  "observability": { "enabled": true }
+}
