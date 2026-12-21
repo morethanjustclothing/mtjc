@@ -230,17 +230,19 @@ $("codeForm").addEventListener("submit", async e => {
 })();
 
 /* ---------- gallery ---------- */
+/* The first SHOWN photos are on the page; the last of them is grayed out with "+ See more photos" and opens the rest. */
+const SHOWN = 4;
 const PHOTOS = [
   ["p4331", "Leather Jackets", "A long rack of brown, tan and black leather jackets"],
+  ["p4324", "Graphic Tees & Outerwear", "Leather jackets and graphic tees on a round wagon-wheel rack"],
+  ["p4322", "Rain shells & windbreakers", "Bright outdoor jackets and windbreakers along the aisle"],
+  ["p4338", "Fresh pickups", "A pile of new camo and canvas finds waiting to be hung"],
   ["p4329", "Denim", "A full rack of vintage jeans in every wash"],
   ["p4321", "Camo & work pants", "Camouflage, khaki and denim trousers on wooden hangers"],
-  ["p4324", "Graphic Tees & Outerwear", "Leather jackets and graphic tees on a round wagon-wheel rack"],
   ["p4325", "Parkas & bombers", "Fur-trimmed parkas, flight jackets and fleece"],
   ["p4328", "Patagonia", "Sherpa, fleece and wool coats packed tight on the rack"],
-  ["p4322", "Rain shells & windbreakers", "Bright outdoor jackets and windbreakers along the aisle"],
   ["p4340", "Chambray & knits", "Faded chambray shirts beside chunky knit sweaters"],
   ["p4335", "Canvas totes", "Heavy canvas tote bags in green, blue and natural"],
-  ["p4338", "Fresh pickups", "A pile of new camo and canvas finds waiting to be hung"],
   ["p4339", "", "Rows of plaid, gingham and solid button-up shirts"],
   ["p4336", "", "A worn-in red Lifeguard tee"],
   ["p4334", "", "A green number 36 jersey, a vintage clock and a stretching chart under an American flag"],
@@ -250,14 +252,42 @@ const PHOTOS = [
 ];
 (function buildGallery() {
   const g = $("gallery");
-  PHOTOS.forEach(([f, name, alt], i) => {
+  const extra = PHOTOS.length - SHOWN;
+  let open = extra <= 0, moreBtn = null;
+  const tiles = PHOTOS.map(([f, name, alt], i) => {
     const b = document.createElement("button"); b.type = "button";
     b.setAttribute("aria-label", `View larger: ${name || alt}`);
-    const im = document.createElement("img"); im.src = `/img/${f}.jpg`; im.alt = alt; im.loading = i < 4 ? "eager" : "lazy"; im.decoding = "async";
+    const im = document.createElement("img"); im.src = `/img/${f}.jpg`; im.alt = alt; im.loading = i < SHOWN ? "eager" : "lazy"; im.decoding = "async";
     b.append(im);
     if (name) { const c = document.createElement("span"); c.className = "cap"; c.textContent = name; b.append(c); }
-    b.onclick = () => openLb(i); g.append(b);
+    if (i >= SHOWN) b.hidden = !open;
+    b.onclick = () => { if (!open && i === SHOWN - 1) expand(); else openLb(i); };
+    g.append(b); return b;
   });
+  // the last shown tile: grayed out, with a plus and "See more photos"
+  const last = tiles[SHOWN - 1];
+  const ov = document.createElement("span"); ov.className = "more-ov"; ov.setAttribute("aria-hidden", "true");
+  const plus = document.createElement("span"); plus.className = "plus"; plus.textContent = "+";
+  const lbl = document.createElement("span"); lbl.className = "lbl"; lbl.textContent = "See more photos";
+  const cnt = document.createElement("span"); cnt.className = "cnt"; cnt.textContent = `${extra} more inside`;
+  ov.append(plus, lbl, cnt);
+  const less = document.createElement("button"); less.type = "button"; less.className = "btn2 gallery-less"; less.textContent = "Show fewer photos"; less.hidden = true;
+  less.onclick = collapse; g.after(less);
+  function setLast() {
+    if (!last) return;
+    last.classList.toggle("seemore", !open);
+    if (!open) { last.append(ov); last.setAttribute("aria-label", `See more photos: ${extra} more of the warehouse`); last.setAttribute("aria-expanded", "false"); }
+    else { ov.remove(); last.setAttribute("aria-label", `View larger: ${PHOTOS[SHOWN - 1][1] || PHOTOS[SHOWN - 1][2]}`); last.removeAttribute("aria-expanded"); }
+  }
+  function expand() {
+    open = true; tiles.forEach((b, i) => { if (i >= SHOWN) b.hidden = false; }); setLast(); less.hidden = false;
+    if (tiles[SHOWN]) tiles[SHOWN].focus({ preventScroll: true });
+  }
+  function collapse() {
+    open = false; tiles.forEach((b, i) => { if (i >= SHOWN) b.hidden = true; }); setLast(); less.hidden = true;
+    $("inside").scrollIntoView({ block: "start" }); last.focus({ preventScroll: true });
+  }
+  if (extra > 0) setLast();
   let cur = 0, lastFocus = null;
   function show(i) { cur = (i + PHOTOS.length) % PHOTOS.length; const [f, name, alt] = PHOTOS[cur]; $("lbImg").src = `/img/${f}.jpg`; $("lbImg").alt = alt; $("lbCap").textContent = name; $("lbCap").hidden = !name; }
   function openLb(i) { lastFocus = document.activeElement; show(i); $("lb").hidden = false; $("lbClose").focus(); }
@@ -283,8 +313,11 @@ async function loadReviews() {
     const d = await r.json();
     if (!d.count) return;
     $("reviewsAvg").textContent = `${d.average.toFixed(1)} ★ · ${d.count} review${d.count > 1 ? "s" : ""}`;
-    $("reviewsList").replaceChildren(...d.reviews.map(v => {
-      const c = document.createElement("article"); c.className = "rev";
+    // newest first; the first REVIEWS_SHOWN are on the page, the rest open with "Show more reviews"
+    const REVIEWS_SHOWN = 5;
+    const list = [...d.reviews].sort((a, b) => (+new Date(b.createdAt) || 0) - (+new Date(a.createdAt) || 0));
+    const cards = list.map((v, i) => {
+      const c = document.createElement("article"); c.className = "rev"; if (i >= REVIEWS_SHOWN) c.hidden = true;
       const t = document.createElement("p"); t.textContent = v.text;
       const who = document.createElement("div");
       const n = document.createElement("div"); n.className = "who"; n.textContent = v.name;
@@ -293,7 +326,24 @@ async function loadReviews() {
       who.append(n, when);
       c.append(starLine(v.rating), t, who);
       return c;
-    }));
+    });
+    $("reviewsList").replaceChildren(...cards);
+    const extra = cards.length - REVIEWS_SHOWN;
+    let more = $("reviewsMore");
+    if (extra > 0) {
+      if (!more) {
+        more = document.createElement("button"); more.type = "button"; more.id = "reviewsMore"; more.className = "btn2";
+        more.style.marginTop = "16px"; more.setAttribute("aria-controls", "reviewsList"); $("reviewsList").after(more);
+      }
+      let open = false;
+      const set = () => {
+        cards.forEach((c, i) => { if (i >= REVIEWS_SHOWN) c.hidden = !open; });
+        more.textContent = open ? "Show fewer reviews" : `Show more reviews (${extra})`;
+        more.setAttribute("aria-expanded", String(open));
+      };
+      more.onclick = () => { open = !open; set(); if (!open) $("reviews").scrollIntoView({ block: "start" }); };
+      set();
+    } else if (more) more.remove();
     $("reviews").hidden = false; $("navReviews").hidden = false;
   } catch {}
 }

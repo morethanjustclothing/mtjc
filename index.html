@@ -121,12 +121,11 @@
 
 
 <section id="expect"><div class="wrap">
-  <div class="head"><span class="eyebrow">How it works</span><h2>What to expect</h2></div>
+  <div class="head"><h2>What to expect</h2></div>
   <ol class="steps">
     <li><h3>Send a request</h3><p class="muted">Pick a day and time from the calendar and tell me a little about your visit.</p></li>
     <li><h3>I confirm</h3><p class="muted">I check it against my schedule and approve it, or suggest a better time.</p></li>
     <li><h3>Get arrival details</h3><p class="muted">Once confirmed, I'll send the address, parking and entry instructions.</p></li>
-    <li><h3>Your visit</h3><p class="muted">Arrive at your time. The space is reserved just for you during your appointment.</p></li>
   </ol>
 </div></section>
 
@@ -173,6 +172,21 @@
   </div>
 </div></section>
 
+<style>
+#ig{padding-block:22px}
+.ig-link{display:flex;justify-content:space-between;align-items:center;gap:6px 16px;flex-wrap:wrap;border:1px solid var(--rule);padding:14px 18px;color:var(--ink);text-decoration:none;min-height:44px}
+.ig-t{font:800 1.6rem/1.05 var(--display);text-transform:uppercase;letter-spacing:.02em}
+.ig-h{font:500 .92rem var(--mono);color:var(--muted);overflow-wrap:anywhere}
+.ig-link:hover,.ig-link:focus-visible{background:var(--ink);color:#fff}
+.ig-link:hover .ig-h,.ig-link:focus-visible .ig-h{color:#fff}
+</style>
+<section id="ig"><div class="wrap">
+  <a class="ig-link" href="https://www.instagram.com/_morethanjustclothing/" target="_blank" rel="noopener">
+    <span class="ig-t">Find us on IG</span>
+    <span class="ig-h">@_morethanjustclothing&nbsp;→</span>
+  </a>
+</div></section>
+
 <section id="reviews" hidden><div class="wrap">
   <div class="head">
     <span class="eyebrow">Reviews</span>
@@ -190,6 +204,56 @@
   <input name="name"><input name="phone"><input name="email"><input name="contact"><input name="people"><textarea name="notes"></textarea>
 </form>
 
+<!-- Phone-width screens: a fat, draggable scroll bar down the right edge (iPhone's own bar is thin and hides). -->
+<style>
+.srail{display:none}
+@media (max-width:820px){
+  html{scrollbar-width:none}html::-webkit-scrollbar{display:none}
+  .srail{display:block;position:fixed;right:3px;top:calc(env(safe-area-inset-top,0px) + 6px);bottom:calc(env(safe-area-inset-bottom,0px) + 6px);width:12px;z-index:45;pointer-events:none;border-radius:6px;background:rgba(10,10,10,.10)}
+  .srail[hidden]{display:none}
+  .sthumb{position:absolute;right:0;top:0;width:36px;min-height:64px;pointer-events:auto;touch-action:none;cursor:grab;will-change:transform}
+  .sthumb::after{content:"";position:absolute;right:0;top:0;bottom:0;width:12px;border-radius:6px;background:#0a0a0a;opacity:.78;box-shadow:0 0 0 1.5px rgba(255,255,255,.85)}
+  .srail.on .sthumb{cursor:grabbing}.srail.on .sthumb::after{opacity:1}
+  #mtjcPhoneBtn{right:24px!important}
+}
+</style>
+<div class="srail" id="srail" aria-hidden="true" hidden><div class="sthumb" id="sthumb"></div></div>
+<script>
+{
+  const mq = matchMedia('(max-width:820px)');
+  const rail = document.getElementById('srail'), th = document.getElementById('sthumb');
+  const se = document.scrollingElement || document.documentElement;
+  let raf = 0, drag = null;
+  const upd = () => {
+    raf = 0;
+    if (!mq.matches) { rail.hidden = true; return; }
+    const vh = window.innerHeight, sh = se.scrollHeight, max = sh - vh;
+    if (max < 4) { rail.hidden = true; return; }
+    rail.hidden = false;
+    const tr = rail.clientHeight, h = Math.max(64, Math.round(tr * vh / sh));
+    const y = Math.round((tr - h) * Math.min(1, Math.max(0, se.scrollTop / max)));
+    th.style.height = h + 'px'; th.style.transform = 'translateY(' + y + 'px)';
+  };
+  const req = () => { if (!raf) raf = requestAnimationFrame(upd); };
+  addEventListener('scroll', req, { passive: true });
+  addEventListener('resize', req);
+  if (mq.addEventListener) mq.addEventListener('change', req); else mq.addListener(req);
+  const railRO = new ResizeObserver(req); railRO.observe(document.body);
+  th.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    try { th.setPointerCapture(e.pointerId); } catch (err) {}
+    drag = { y: e.clientY, s: se.scrollTop }; rail.classList.add('on');
+  });
+  th.addEventListener('pointermove', e => {
+    if (!drag) return;
+    const tr = rail.clientHeight, h = th.offsetHeight, max = se.scrollHeight - window.innerHeight;
+    window.scrollTo(0, drag.s + (e.clientY - drag.y) * max / Math.max(1, tr - h));
+  });
+  const end = () => { drag = null; rail.classList.remove('on'); };
+  th.addEventListener('pointerup', end); th.addEventListener('pointercancel', end);
+  req();
+}
+</script>
 <script type="module" src="/assets/app.mjs"></script>
 </body>
 </html>
