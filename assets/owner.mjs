@@ -1,5 +1,6 @@
 import { CONFIG, isRequestOnly, keyOf, fmtDur, fmtRange, fmtDate, fmtCode, ALL_SLOTS, blocksFor } from "./config.mjs";
 import { initDrop, jacketName } from "./drop.mjs";
+import { PIECES } from "./racks-data.mjs";
 import { makeCalendar, today } from "./calendar.mjs";
 
 const $ = id => document.getElementById(id);
@@ -32,7 +33,7 @@ function toast(msg) {
 
 /* ---------- sign in ---------- */
 function showLogin(msg) {
-  $("loginView").hidden = false; $("dropMount").hidden = true; $("dash").hidden = true; $("revDash").hidden = true; $("statsDash").hidden = true; $("signOut").hidden = true;
+  $("loginView").hidden = false; $("dropMount").hidden = true; $("newLook").hidden = true; $("dash").hidden = true; $("revDash").hidden = true; $("statsDash").hidden = true; $("signOut").hidden = true;
   $("loginErr").textContent = msg || ""; $("f-pass").focus();
 }
 function signOut(msg) { local.clear(); state.key = null; showLogin(msg); }
@@ -195,7 +196,7 @@ async function remove(r) {
 let timer;
 function start() {
   try { localStorage.setItem("mtjc-notrack", "1"); } catch {} // this device is yours: never count its visits, even after signing out
-  $("loginView").hidden = true; $("dash").hidden = false; $("revDash").hidden = false; $("statsDash").hidden = false; $("signOut").hidden = false;
+  $("loginView").hidden = true; $("dash").hidden = false; $("revDash").hidden = false; $("statsDash").hidden = false; $("newLook").hidden = !dropReady; $("signOut").hidden = false;
   load(); loadReviews(); loadDrop(); loadStats(); clearInterval(timer);
   timer = setInterval(() => { if (!document.hidden && state.key) { load(); loadReviews(); loadStats(); } }, 30000);
 }
@@ -304,13 +305,31 @@ async function loadDrop() {
   try {
     const d = await fetch("/api/drop", { cache: "no-store" }).then(r => r.json());
     dropReady = true;
+    newLookSwitch(d.racks);
     $("dropMount").hidden = false;
     initDrop($("dropMount"), {
       owner: true, sold: d.sold, isPublic: d.public,
-      saveSold: sold => api("drop", { sold }),
+      saveSold: (sold, mark) => api("drop", { mark }),
       savePublic: on => api("drop", { public: on })
     });
   } catch { toast("Couldn't load the Carhartt Drop. Refresh to try again."); }
+}
+
+/* ---------- the new look: racks, cart and sliding Carhartt rows, hidden from visitors until switched on ---------- */
+function newLookSwitch(on) {
+  const btn = $("nlBtn"), msg = $("nlMsg");
+  const paint = () => {
+    btn.setAttribute("aria-checked", String(on));
+    $("nlTitle").textContent = on ? "Live for visitors" : "Hidden from visitors";
+    $("nlNote").textContent = on ? "Everyone visiting your site sees the new look. Flip the switch to go back to the old one." : "Only you can see the new look. Flip the switch to put it on your public site.";
+  };
+  paint(); $("newLook").hidden = false;
+  btn.onclick = async () => {
+    btn.disabled = true; msg.textContent = "Saving…";
+    try { const d = await api("drop", { racks: !on }); on = d.racks; paint(); msg.textContent = on ? "The new look is now live on your site." : "The new look is hidden from visitors."; }
+    catch (e) { msg.textContent = e.message || "Couldn't save. Try again."; }
+    btn.disabled = false;
+  };
 }
 
 /* ---------- add an appointment by hand (phone, text or in person) ---------- */
@@ -428,7 +447,7 @@ function renderStats() {
     const body = document.createElement("tbody");
     for (const j of show) {
       const tr = document.createElement("tr");
-      [String(j.n).padStart(3, "0"), jacketName(j.n) || "—", nf(j.seen), nf(j.opened), nf(j.checkout), pct(Math.min(j.opened, j.seen), j.seen)]
+      [String(j.n).padStart(3, "0"), jacketName(j.n) || (PIECES.find(p => p.n === j.n) || {}).name || "—", nf(j.seen), nf(j.opened), nf(j.checkout), pct(Math.min(j.opened, j.seen), j.seen)]
         .forEach(v => { const td = document.createElement("td"); td.textContent = v; tr.append(td); });
       body.append(tr);
     }

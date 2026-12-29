@@ -17,8 +17,9 @@
 //          POST /api/owner/review   {code, status}  published | hidden | pending
 //          POST /api/owner/review-delete {code}
 //          POST /api/owner/invite   {label}  -> new one-time review link for a walk-in shopper
-// Drop:    GET  /api/drop                    -> {public, sold}; visitors see the drop only when public is true
-//          POST /api/owner/drop     {public?, sold?}  (owner)
+// Drop:    GET  /api/drop                    -> {public, racks, sold}; visitors see the drop only when public is true,
+//                                               and the new look (racks and cart) only when racks is true
+//          POST /api/owner/drop     {public?, racks?, sold?, mark?: {n, sold}}  (owner; mark changes one piece only)
 //          POST /api/owner/add      {date,time,duration,name,phone,email,notes} -> add an approved appointment by hand
 // Visits:  POST /api/track                   -> anonymous page views and clicks from the public pages
 //          GET  /api/owner/stats?days=1|7|30 -> visitor and click totals for the owner page
@@ -84,7 +85,7 @@ const publicReview = r => ({ name: r.name, rating: r.rating, text: r.text, creat
 
 async function getDrop(s) {
   const d = (await s.get("settings/drop", { type: "json" })) || {};
-  return { public: !!d.public, sold: Array.isArray(d.sold) ? d.sold : [] };
+  return { public: !!d.public, racks: !!d.racks, sold: Array.isArray(d.sold) ? d.sold : [] };
 }
 
 async function getBlocked(s) {
@@ -365,6 +366,9 @@ export default async (req, context) => {
         if (!b) return fail(400, "Bad request.");
         const d = await getDrop(s);
         if (typeof b.public === "boolean") d.public = b.public;
+        if (typeof b.racks === "boolean") d.racks = b.racks;
+        if (b.mark && Number.isInteger(b.mark.n) && b.mark.n > 0 && b.mark.n < 1000)
+          b.sold = b.mark.sold ? [...d.sold, b.mark.n] : d.sold.filter(n => n !== b.mark.n);
         if (Array.isArray(b.sold)) d.sold = [...new Set(b.sold.map(Number).filter(n => Number.isInteger(n) && n > 0 && n < 1000))].sort((x, y) => x - y);
         await s.setJSON("settings/drop", d);
         return json({ ok: true, ...d });

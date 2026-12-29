@@ -306,13 +306,20 @@ function starLine(n) {
   s.innerHTML = "★".repeat(n) + `<span class="dim">${"★".repeat(5 - n)}</span>`;
   return s;
 }
+function paintAverage() {
+  const d = state.reviews; if (!d) return;
+  if (document.documentElement.classList.contains("new-look")) {
+    const t = document.createElement("span"); t.textContent = `${d.average.toFixed(1)} from ${d.count} review${d.count > 1 ? "s" : ""}`;
+    $("reviewsAvg").replaceChildren(starLine(Math.round(d.average)), t);
+  } else $("reviewsAvg").textContent = `${d.average.toFixed(1)} ★ · ${d.count} review${d.count > 1 ? "s" : ""}`;
+}
 async function loadReviews() {
   try {
     const r = await fetch("/api/reviews", { cache: "no-store" });
     if (!r.ok) return;
     const d = await r.json();
     if (!d.count) return;
-    $("reviewsAvg").textContent = `${d.average.toFixed(1)} ★ · ${d.count} review${d.count > 1 ? "s" : ""}`;
+    state.reviews = d; paintAverage();
     // newest first; the first REVIEWS_SHOWN are on the page, the rest open with "Show more reviews"
     const REVIEWS_SHOWN = 5;
     const list = [...d.reviews].sort((a, b) => (+new Date(b.createdAt) || 0) - (+new Date(a.createdAt) || 0));
@@ -355,14 +362,41 @@ loadAvailability();
 showStatuses();
 setInterval(() => { if (!document.hidden) loadAvailability(); }, 60000);
 
-/* ---------- Carhartt Drop: shows only once the owner switches it on ---------- */
+/* ---------- Carhartt Drop and the new look: each shows only once the owner switches it on ----------
+   /?preview=new shows the new look early, but only on a device signed in with the owner password. */
+async function ownerPreview() {
+  if (new URLSearchParams(location.search).get("preview") !== "new") return null;
+  let key = null;
+  try { key = localStorage.getItem("mtjc-owner") || sessionStorage.getItem("mtjc-owner"); } catch {}
+  if (!key) return null;
+  const r = await fetch("/api/owner/check", { headers: { "x-owner-key": key }, cache: "no-store" });
+  return r.ok ? key : null;
+}
 (async function loadDrop() {
   try {
-    const r = await fetch("/api/drop", { cache: "no-store" });
+    const [r, key] = await Promise.all([fetch("/api/drop", { cache: "no-store" }), ownerPreview().catch(() => null)]);
     if (!r.ok) return;
     const d = await r.json();
-    if (!d.public) return;
-    const { initDrop } = await import("./drop.mjs");
-    initDrop($("dropMount"), { owner: false, sold: d.sold });
-  } catch {}
+    let look = null;
+    if (d.racks || key) {
+      look = await import("./racks.mjs");
+      await look.initNewLook({
+        sold: d.sold, drop: d.public, owner: !!key,
+        markSold: async (n, sold) => {
+          const x = await fetch("/api/owner/drop", { method: "POST", headers: { "x-owner-key": key, "content-type": "application/json" }, body: JSON.stringify({ mark: { n, sold } }) });
+          if (!x.ok) throw new Error("Couldn't save. Try again.");
+        }
+      });
+      paintAverage();
+      if (key) {
+        $("ownerBar").hidden = false;
+        document.querySelector("#ownerBar .vb-note").textContent = d.racks ? "Your owner preview. The new look is live for visitors." : "Private preview of the new look. Visitors still see the old site until you flip the switch.";
+      }
+    }
+    if (d.public) {
+      const { initDrop } = await import("./drop.mjs");
+      initDrop($("dropMount"), { owner: false, sold: d.sold, cart: look && look.cart });
+    }
+    if (look) look.startNewLook();
+  } catch (e) { console.error(e); }
 })();

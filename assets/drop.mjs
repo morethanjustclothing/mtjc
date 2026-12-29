@@ -92,7 +92,7 @@ const MARKUP = `<section id="drop" class="drop-top"><div class="wrap">
    Photos live in img/drop/NNN-k.jpg. To mark a piece sold, add its number to SOLD, e.g. const SOLD = [4, 12]; */
 /* Pieces taken off the public site for now (the owner page still shows them). Remove a number to bring it back. */
 const HIDE = [61];
-const SOLD = new Set(); // filled live from the shared store; the owner marks pieces sold in the jacket viewer
+export const SOLD = new Set(); // filled live from the shared store; the owner marks pieces sold in the jacket viewer
 /* Photos for each piece, grouped from the CARHARTT DROP folder. The first one is the cover (front flat lay). */
 const DROP_PHOTOS = {"1":["001-1","001-2","001-3","001-4","001-5","001-8"],"2":["002-1","002-2","002-3","002-4"],"3":["003-1","003-2","003-3","003-5","003-7","003-8"],"4":["004-1","004-2","004-3","004-4","004-7"],"5":["005-1","005-2","005-3","005-4","005-5","005-8"],"6":["006-1","006-2","006-3","006-6"],"7":["007-1","007-4","007-5","007-6","007-8"],"8":["008-1","008-6","008-7","008-8","008-9","008-10","008-11","008-12","008-13"],"9":["009-1","009-2","009-3","009-4","009-7","009-8"],"10":["010-1","010-4","010-5","010-6r","010-7"],"11":["011-1","011-2","011-3","011-4","011-5","011-6","011-7","011-10","011-11"],"12":["012-5","012-6","012-7"],"13":["013-1","013-4","013-5","013-6","013-7"],"14":["014-1","014-2","014-3","014-4","014-7"],"15":["015-1","015-2","015-4","015-7"],"16":["016-1","016-2","016-3"],"17":["017-1","017-2","017-3","017-4","017-7","017-9"],"18":["018-1","018-3","018-4","018-8","018-9","018-11"],"19":["019-1","019-2","019-3","019-4","019-5"],"20":["020-1","020-5r","020-6","020-7","020-8"],"21":["021-1","021-2","021-3","021-4","021-7"],"22":["022-1","022-2r","022-3","022-6","022-7"],"23":["023-1","023-3","023-4","023-8"],"24":["024-1","024-2","024-3","024-4","024-7"],"25":["025-1","025-2","025-3","025-4","025-5","025-6","025-10"],"26":["026-1","026-4","026-5","026-6","026-7"],"27":["027-2","027-3","027-6"],"28":["028-1","028-2","028-3","028-4"],"29":["029-1","029-2","029-3","029-4","029-5","029-6","029-7"],"30":["030-1","030-2","030-3","030-4","030-5"],"31":["031-1","031-2","031-3"],"32":["032-1","032-2","032-3","032-4"],"33":["033-1","033-2","033-3","033-4","033-5","033-6","033-7","033-8"],"34":["034-1","034-2","034-3","034-4","034-5","034-6","034-7"],"35":["035-1","035-2","035-3","035-4","035-5","035-6"],"36":["036-1","036-2","036-3","036-4","036-5","036-6"],"37":["037-1","037-2","037-3","037-4","037-5","037-6","037-7"],"38":["038-1","038-2","038-3","038-4","038-5","038-6","038-7"],"39":["039-1","039-2","039-3","039-4"],"40":["040-1","040-2","040-3","040-4","040-5","040-6","040-7"],"41":["041-1","041-2","041-3"],"42":["042-1","042-2","042-3","042-4","042-5","042-6","042-7"],"43":["043-1","043-2","043-3","043-4r","043-5","043-6","043-7"],"44":["044-1","044-2","044-3","044-4","044-5","044-6","044-7","044-8"],"45":["045-1","045-2","045-3","045-4"],"46":["046-1","046-2","046-3","046-4","046-5","046-6","046-7"],"47":["047-1","047-2","047-3","047-4","047-5","047-6","047-7"],"48":["048-1","048-2","048-3","048-4","048-5"],"49":["049-1","049-2","049-3","049-4"],"50":["050-1","050-2","050-3","050-4","050-5","050-6"],"51":["051-1","051-2","051-3","051-4"],"52":["052-1","052-2","052-3","052-4"],"53":["053-1","053-2","053-3"],"54":["054-1","054-2","054-3","054-4","054-5"],"55":["055-1","055-2","055-3","055-4","055-5","055-6"],"56":["056-1","056-2","056-3","056-4"],"57":["057-1","057-2","057-3","057-4"],"58":["058-1","058-2","058-3","058-4","058-5","058-6","058-7"],"59":["059-1","059-2","059-3r","059-4"],"60":["060-1","060-2","060-3","060-4","060-5","060-6"],"61":["061-1","061-2","061-3","061-4","061-5","061-6"],"62":["062-1","062-2","062-3","062-4","062-5"],"63":["063-1","063-2","063-3","063-4","063-5","063-6","063-7"],"64":["064-1","064-2","064-3","064-4","064-5"],"65":["065-1","065-2","065-3","065-4"],"66":["066-1","066-2","066-3","066-4","066-5"]};
 const WOMENS = [21,23,24,25,26,32,50,52,57];
@@ -138,7 +138,7 @@ const DESC = {"1": "Duck vest with a sherpa-lined mock neck collar and body. Dar
 const STYLE_NOTE = {"1": "Layer it over a thermal or hoodie with straight-leg denim and boots for cold mornings in the shop or nights around the fire pit.", "2": "Its beat-up character looks best with a plain heavyweight tee or flannel and worn-in work pants for a true workwear fit.", "3": "Throw it over a flannel or hoodie with carpenter pants for weekend errands, tailgates or chilly fall days.", "4": "Wear it zipped over a hoodie during cold-weather errands.", "5": "White tee and baggy jeans for an easy every-day choice.", "6": "Wear it over a crewneck or flannel with chinos or denim, clean enough for a dinner out and tough enough for a day of work.", "7": "Pair it with a hoodie underneath and work pants or loose denim for an easy everyday layer that's ready for yard or shop work.", "8": "A standout piece for the distressed look: wear it with a simple tee, baggy denim and boots and let the wear do the talking.", "9": "Light enough for spring and fall, it pairs well with a tee or button-down and chinos for work, a dinner out or weekend plans.", "10": "Built for real work, it pairs naturally with a thermal, work pants and boots, and looks just as right over a hoodie on cold days around town.", "11": "One of the warmest pieces here: wear it over a hoodie or heavy flannel.", "12": "The classic: wear it with a plain tee, straight-leg denim and boots, or over a hoodie for a layered look on cold days.", "13": "An easy everyday layer over a hoodie or crewneck. Pairable with earth tone layers.", "14": "Zip it over a hoodie with carpenter pants and boots. Pairable with any earth toned layer.", "15": "Wear it over a flannel or hoodie with relaxed denim for weekend errands, tailgates or cold evenings out.", "16": "Layer it over a hoodie or flannel with work pants for fall days outside, or over a crewneck for an easy weekend look.", "17": "Pair it with a thermal or button-down and denim for warmth without bulk on hikes or to run an errand.", "18": "A natural for hunting season or cabin weekends, it also pairs well with a plain hoodie and loose denim for everyday wear.", "19": "Its warm lining makes it a go-to over a tee or thermal with work pants and boots for job sites, bonfires or winter errands.", "20": "Layer it over a fitted long-sleeve or sweater with straight jeans for fall walks, farm visits or coffee runs.", "21": "Wear it over a flannel or knit sweater with jeans and boots for orchard trips, hikes or an easy everyday layer.", "22": "The classic work vest: layer it over a hoodie or thermal with work pants for cold shifts, yard work or weekend projects.", "23": "Pair it with a cozy knit or hoodie and straight-leg jeans for fall weekends, bonfires or everyday errands.", "24": "Wear it over a sweatshirt with leggings or jeans and boots for cold mornings, walks with the dog or trips to the market.", "25": "Cinch the hem over leggings or slim jeans with a knit underneath for a fitted look that works for errands, hikes or weekend trips.", "26": "Throw it over a long-sleeve tee or flannel with jeans for fall festivals, or everyday layering.", "27": "Wear it over a hoodie with jeans or leggings for game days, cabin weekends or cold evenings out.", "28": "Let the camo lead: a plain black hoodie and loose denim keep it easy for everyday wear.", "29": "Wear it over a crewneck or flannel with denim. Pairable with earth tone layers.", "30": "Throw it on over a hoodie with work pants and boots for a lived-in, everyday look.", "31": "A chore coat for every season: over a tee or knit with chinos or straight-leg denim.", "32": "Wear it over a sweater with jeans and boots for cold days around town.", "33": "Zip it over a hoodie with carpenter pants and boots. Pairable with any earth toned layer.", "34": "A warm everyday layer over a tee or thermal with relaxed denim.", "35": "Wear it over a crewneck with loose denim for cold evenings out. Pairable with earth tones.", "36": "Layer it over a hoodie with work pants or loose denim for cool fall days.", "37": "Lean into the wear with a white tee, denim and boots.", "38": "A statement piece: keep the rest simple with a plain tee and loose denim.", "39": "Let the wear do the talking over a plain hoodie with baggy jeans and boots.", "40": "Wear it over a thermal or hoodie with work pants for cold mornings outside.", "41": "Clean and easy to style: over a grey hoodie with black or blue denim.", "42": "Pair it with a plain tee and loose denim and let the paint splatter stand out.", "43": "A warm everyday layer over a hoodie or crewneck with any denim.", "44": "One of the warmest pieces here: wear it over a hoodie or heavy flannel.", "45": "Layer it over a hoodie or flannel. Pairable with earth tone layers.", "46": "Throw it over a thermal or hoodie with work pants for a true workwear look.", "47": "Layer it over a long-sleeve tee or hoodie with black or grey denim.", "48": "Wear it over a hoodie with baggy jeans for a worn-in, everyday look.", "49": "Zip it over a white or black hoodie with straight-leg denim for an easy everyday fit.", "50": "Wear it over a knit or sweatshirt with jeans or leggings for cold days out.", "51": "A classic over any hoodie or crewneck with blue or black denim.", "52": "Wear it over a hoodie with leggings or straight jeans for everyday errands.", "53": "Wear it over a grey hoodie with light-wash denim to play up the fade.", "54": "Pair it with a white tee and work pants for a classic workwear fit.", "55": "Keep it simple with a plain tee and loose denim and let the red script stand out.", "56": "Wear it over a crewneck or flannel with straight-leg denim for a dinner out or a day of work.", "57": "A warm everyday layer over a tee or thermal with relaxed denim and boots.", "58": "Wear it over a hoodie or flannel with black denim and boots.", "59": "Built for winter: wear it over a hoodie or heavy flannel with work pants and boots.", "60": "Wear it over a crewneck or flannel with straight-leg denim for cold days around town.", "61": "Wear it over a hoodie with loose denim; the tan collar pairs well with earth tone layers.", "62": "A heavy winter layer over a hoodie with baggy denim and boots.", "63": "Wear it over a white tee or grey hoodie with loose denim to show off the fade.", "64": "Zip it over a hoodie with carpenter pants and boots for a classic workwear fit.", "65": "Clean enough for a night out over a crewneck with black or blue denim.", "66": "An easy everyday layer over a hoodie with relaxed denim and boots."};
 /* Color of each piece, picked straight from its first photo (camo pieces show a small cut of the fabric). Shown as a swatch beside the size. */
 const COLOR = {"1": "#b79373", "2": "#ccbfb0", "3": "#ba9474", "4": "#bf9c79", "5": "#a99682", "6": "#8f7c6f", "7": "#9e6c4a", "8": "#c0a88f", "9": "#b9ac9c", "10": "#ab7e62", "11": "#ab8b6c", "12": "#aa784d", "13": "#614f50", "14": "#886b66", "15": "#654f4e", "16": "#5c3f40", "17": "#4e2f29", "18": "/img/drop/swatch-018.jpg", "19": "#736c5e", "20": "#675d59", "21": "#706857", "22": "#5d584d", "23": "#68658a", "24": "#7a6d6c", "25": "#623d4a", "26": "#a3483e", "27": "#c23d4f", "28": "/img/drop/swatch-028.jpg", "29": "#50514a", "30": "#665f4f", "31": "#5f5e50", "32": "#6e6957", "33": "#866849", "34": "#74695c", "35": "#484038", "36": "#bfa483", "37": "#ae9e85", "38": "#a9967e", "39": "#b3ab9a", "40": "#97876f", "41": "#2d3235", "42": "#424541", "43": "#3c4040", "44": "#444547", "45": "#bda684", "46": "#564e46", "47": "#4e4e4e", "48": "#6d6b68", "49": "#6f6b68", "50": "#615a61", "51": "#3f454a", "52": "#444444", "53": "#363d45", "54": "#404549", "55": "#343635", "56": "#343634", "57": "#444345", "58": "#4d4945", "59": "#3c4040", "60": "#595957", "61": "#424340", "62": "#555353", "63": "#464845", "64": "#585449", "65": "#4a4a48", "66": "#4c4e4d"};
-const DROP = [
+export const DROP = [
   [1,"Sandstone Sherpa Mock Neck Vest",49.99,"https://square.link/u/OpUqFfrV"],
   [2,"Bleached Cream Sherpa Duck Vest",49.99,"https://square.link/u/KN5eiJ66"],
   [3,"Tan Cream Sherpa Lined Vest",49.99,"https://square.link/u/Dbs7MoCA"],
@@ -220,6 +220,9 @@ const DROP = [
 const emit = ev => { try { window.dispatchEvent(new CustomEvent("mtjc:track", { detail: ev })); } catch {} };
 export const jacketName = n => (DROP.find(d=>d.n===Number(n))||{}).name || "";
 
+/* Closes the jacket viewer if it is open (used by the cart). */
+export const closeViewer = () => { const x=$("dv"); if(x && !x.hidden) $("dvClose").click(); };
+
 function buildDrop(){
   const no = n => `No. ${String(n).padStart(3,"0")}`;
   const money = v => typeof v==="number" ? `$${v.toFixed(2)}` : "Price coming";
@@ -283,9 +286,34 @@ function buildDrop(){
       const k=document.createElement("span"); k.textContent=(d.gender==="womens"?"Womens":(d.kind==="vest"?"Vest":"Jacket"))+(d.size?` · ${d.size}`:"");
       const pr=document.createElement("b"); pr.textContent=money(d.price);
       sub.append(k,pr); m.append(nm,sub);
-      b.append(ph,m); b.onclick=()=>openDv(i); return b;
+      b.append(ph,m); b.onclick=()=>openDv(i);
+      if(!OPT.cart) return b;
+      const w=document.createElement("div"); w.className="rk-cell"; w.dataset.n=d.n; w.append(b); // new look: a cart button under each card
+      if(d.status!=="sold") w.append(OPT.cart.button(d.n,wantText(d),"rk-add"));
+      return w;
     }));
     if (fKind==="all" && fGen==="all" && !fSize) placePromos();
+  }
+
+  /* New look: two rows that slide, with a big "Browse more" button that opens the full grid and its filters. */
+  const wantText=d=>`I want this ${d.kind}`;
+  function buildSlide(){
+    const sec=$("drop"), ROW=20; sec.classList.add("rk-slide");
+    $("dropEyebrow").textContent=$("dropCount").textContent.replace(/^.* of /,"");
+    const nav=document.createElement("div"); nav.className="rk-carnav";
+    const cars=document.createElement("div"); cars.className="rk-cars"; cars.append(...[...$("dropGrid").querySelectorAll(".rk-cell")].slice(0,ROW).map(cell=>{
+      const n=Number(cell.dataset.n), c=cell.cloneNode(true); const d=DROP.find(x=>x.n===n);
+      c.querySelector(".jk").onclick=()=>openDv(view.findIndex(x=>x.n===n));
+      const old=c.querySelector(".rk-add"); if(old) old.replaceWith(OPT.cart.button(n,wantText(d),"rk-add"));
+      return c; }));
+    [["‹",-1,"Slide back"],["›",1,"Slide forward"]].forEach(([t,k,l])=>{ const b=document.createElement("button"); b.type="button"; b.textContent=t; b.setAttribute("aria-label",l);
+      b.onclick=()=>cars.scrollBy({left:k*cars.clientWidth*.85,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}); nav.append(b); });
+    sec.querySelector(".drop-head").append(nav); $("dropBar").before(cars);
+    const more=document.createElement("button"); more.type="button"; more.className="rk-more"; more.textContent="Browse more"; more.setAttribute("aria-expanded","false");
+    more.onclick=()=>{ const open=sec.classList.toggle("rk-full"); more.textContent=open?"Show less":"Browse more"; more.setAttribute("aria-expanded",String(open));
+      if(!open){ fKind=fGen="all"; fSize=""; document.querySelectorAll("#dropTabs button,#fitTabs button").forEach(x=>x.setAttribute("aria-pressed",String((x.dataset.f||x.dataset.g)==="all"))); renderGrid(); }
+      sec.scrollIntoView({block:"start"}); };
+    sec.querySelector(".wrap").append(more);
   }
 
   /* group shots placed through the grid (All view only), each in a different format */
@@ -358,6 +386,7 @@ function buildDrop(){
     const box=$("dvAsk"); box.replaceChildren();
     if (d.status==="sold"){ const p=document.createElement("p"); p.className="muted"; p.textContent="This one has sold. Keep clicking through, there's more."; box.append(p); return; }
     if (!d.payLink){ const p=document.createElement("p"); p.className="muted"; p.textContent="Checkout opens soon. Reach out if you want first dibs on this one."; box.append(p); return; }
+    if (OPT.cart){ box.append(OPT.cart.button(d.n,wantText(d),"cta")); return; }
     const a=document.createElement("a"); a.className="cta"; a.href=d.payLink; a.target="_blank"; a.rel="noopener"; a.textContent="I want this jacket";
     a.addEventListener("click",()=>emit({ e:"buy", n:d.n }));
     const p=document.createElement("p"); p.className="muted"; p.textContent="Checkout opens in a new tab. Pay with Apple Pay or card through Square. $9.99 shipping is added at checkout.";
@@ -371,7 +400,7 @@ function buildDrop(){
     $("dvSoldBtn").onclick=async()=>{
       const next=!sold; next?SOLD.add(d.n):SOLD.delete(d.n);
       refreshDrop(); $("dvSoldMsg").textContent="Saving…";
-      try{ await OPT.saveSold([...SOLD].sort((a,b)=>a-b)); $("dvSoldMsg").textContent= next?"Marked sold for everyone.":"Back on sale for everyone."; }
+      try{ await OPT.saveSold([...SOLD].sort((a,b)=>a-b), { n:d.n, sold:next }); $("dvSoldMsg").textContent= next?"Marked sold for everyone.":"Back on sale for everyone."; }
       catch(e){ next?SOLD.delete(d.n):SOLD.add(d.n); refreshDrop(); $("dvSoldMsg").textContent="Couldn't save. Check your connection and try again."; }
     };
   }
@@ -504,6 +533,7 @@ function buildDrop(){
   document.querySelectorAll("#dropTabs button").forEach(b=>b.onclick=()=>{
     fKind=b.dataset.f; document.querySelectorAll("#dropTabs button").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); renderGrid(); });
   renderGrid();
+  if (OPT.cart) buildSlide();
 }
 
 export function initDrop(mount, opts){
