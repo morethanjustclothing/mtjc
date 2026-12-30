@@ -46,6 +46,17 @@ html.new-look .reviews-avg{display:flex;flex-wrap:wrap;align-items:center;gap:0 
 .rk-sub{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 8px;font-size:14px;color:var(--muted)}.rk-sub b{color:var(--ink);font-weight:600}
 .rk-go{font-size:14px;font-weight:600}
 .rk-phone{display:none}
+/* denim: the cut-out back tab instead of a square photo, over the try-on shot */
+.rk-pvpic{display:contents}
+.jk .ph.rk-tab{aspect-ratio:1;background:none}.jk .ph.rk-tab img{object-fit:contain;padding:4%;filter:drop-shadow(0 2px 3px rgba(0,0,0,.28))}
+.rk-photo.hot.tabs .rk-dim{opacity:.74}
+.rk-pvtab{background:none;box-shadow:none;color:#fff;text-align:center;top:16%;width:38%}
+.rk-pvtab img{object-fit:contain;width:56.25%;margin:0 auto;filter:drop-shadow(0 10px 18px rgba(0,0,0,.65))}
+.rk-pvtab .rk-pvt{align-items:center;text-shadow:0 1px 3px #000,0 0 12px rgba(0,0,0,.9)}.rk-pvtab .rk-nm{font-size:20px}.rk-pvtab .rk-sub{justify-content:center}.rk-pvtab .rk-sub,.rk-pvtab .rk-sub b{color:#fff}.rk-pvtab .rk-go{text-decoration:underline;text-underline-offset:4px}
+.rk-pvtab.both{width:33%;top:7%}.rk-pvtab.both .rk-pvpic{display:block;position:relative;aspect-ratio:3/4}
+.rk-pvtab.both img.fit{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:none;box-shadow:0 12px 32px rgba(0,0,0,.55)}
+.rk-pvtab.both img.tab{position:absolute;right:-5%;bottom:-5%;width:32.6%;height:auto;aspect-ratio:1;object-position:right bottom}
+.rk-pvtab.both .rk-pvt{padding:22px 0 0;margin:0 -8%}
 .rk-brands{display:flex;flex-wrap:wrap;align-items:center;gap:16px;padding:6px 0}
 .rk-brands button{display:grid;place-items:center;min-width:44px;height:64px;padding:0;border:0;background:none;cursor:pointer;transition:opacity .15s}
 .rk-brands img{display:block;height:64px;width:auto;box-shadow:0 0 0 1px rgba(0,0,0,.22)}
@@ -66,7 +77,12 @@ html.new-look .reviews-avg{display:flex;flex-wrap:wrap;align-items:center;gap:0 
 .rk-head{display:flex;align-items:center;justify-content:space-between;min-height:60px}
 .rk-body{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:start}
 .rk-main{position:relative;aspect-ratio:1;overflow:hidden;background:var(--steel);touch-action:pan-y}.rk-main.tall{aspect-ratio:3/4}
-.rk-main>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.rk-main>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform-origin:0 0;will-change:transform;transition:transform .18s ease}
+.rk-main{cursor:zoom-in;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.rk-main.zoomed{cursor:grab}.rk-main.zoomed:active{cursor:grabbing}.rk-main button{cursor:pointer}
+.rk-main.zoomed :is(.dv-count,.rk-zhint){opacity:0}
+.rk-zhint{position:absolute;top:8px;right:8px;z-index:3;background:rgba(0,0,0,.55);color:#fff;font:500 11px var(--mono);letter-spacing:.06em;padding:4px 8px;pointer-events:none}
+.rk-zreset{position:absolute;top:8px;right:8px;z-index:4;min-height:44px;border:0;background:var(--ink);color:#fff;font-weight:600;font-size:13px;padding:0 14px}
+.rk-model{font-weight:600}
 .rk-thumbs{display:flex;gap:6px;margin-top:6px}
 .rk-thumbs button{flex:0 1 72px;min-width:0;aspect-ratio:1;padding:0;border:2px solid transparent;background:none;cursor:pointer}
 .rk-thumbs button[aria-pressed="true"]{border-color:var(--ink)}
@@ -94,7 +110,7 @@ html.new-look .reviews-avg{display:flex;flex-wrap:wrap;align-items:center;gap:0 
 /* cart */
 .rk-cartgrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:32px;align-items:start}
 .rk-line{display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:14px;align-items:start;padding:14px 0;border-top:1px solid var(--line)}
-.rk-line img{width:84px;height:112px;object-fit:cover;display:block}
+.rk-line img{width:84px;height:112px;object-fit:cover;display:block}.rk-line img.rk-tab{object-fit:contain}
 .rk-linet{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}
 .rk-pay{min-height:44px;padding-inline:16px;font-size:14px;margin-top:4px}
 .rk-sum{border:1px solid var(--ink);padding:20px;display:flex;flex-direction:column;gap:12px}
@@ -104,6 +120,7 @@ html.new-look .reviews-avg{display:flex;flex-wrap:wrap;align-items:center;gap:0 
 .rk-cartbar .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:10px;padding-bottom:10px}
 .rk-cartbar a{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;background:#fff;color:#0a0a0a;text-decoration:none;white-space:nowrap}
 html.rk-hascart body{padding-bottom:68px}
+@media (prefers-reduced-motion:reduce){.rk-main>img{transition:none}}
 
 @media (hover:none){.rk-desk{display:none}.rk-phone{display:inline}}
 @media (max-width:960px){.rk-shop{grid-template-columns:minmax(0,1fr);gap:22px}.rk-cards.all{grid-template-columns:repeat(3,minmax(0,1fr))}.rk-cars{grid-auto-columns:30%}}
@@ -115,6 +132,8 @@ html.rk-hascart body{padding-bottom:68px}
   .rk-desk{display:none}.rk-phone{display:inline}
   .rk-pv,.rk-pv.tall{left:10px!important;right:10px!important;top:auto;bottom:10px;width:auto;display:grid;grid-template-columns:112px minmax(0,1fr);pointer-events:auto}
   .rk-pv img,.rk-pv.tall img{height:100%;aspect-ratio:auto;min-height:112px;max-height:150px}.rk-pvt{justify-content:center}
+  .rk-pvtab{text-align:left;grid-template-columns:42% minmax(0,1fr);gap:4px}.rk-pvtab img{width:100%;max-height:none;min-height:0;height:auto;aspect-ratio:1.25;align-self:center}.rk-pvtab .rk-pvt{align-items:flex-start}.rk-pvtab .rk-sub{justify-content:flex-start}
+  .rk-pvtab.both{width:auto;top:auto;grid-template-columns:36% minmax(0,1fr);gap:24px;align-items:end}.rk-pvtab.both img.fit{max-height:none;min-height:0;aspect-ratio:auto;height:100%}.rk-pvtab.both img.tab{right:-9%;bottom:-3%;width:37.1%;min-height:0;aspect-ratio:1;align-self:auto}.rk-pvtab.both .rk-pvt{padding:0 0 10px;margin:0}
   .rk-brands button,.rk-brands img{height:56px}
   .rk-cards.slide{margin-right:-16px;padding-right:16px;scrollbar-width:none;gap:10px}.rk-cards.slide>*{flex-basis:40%}
   .rk-cards.all{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 10px}.rk-cards.all .rk-visit{grid-column:1/-1}
